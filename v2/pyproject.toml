@@ -1,0 +1,54 @@
+[project]
+name = "adlc"
+version = "0.1.0"
+description = "ADLC v2: production bug harness"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "fastapi>=0.163.1",
+    "httpx>=0.28.1",
+    "langgraph>=1.2.22",
+    "langgraph-checkpoint-postgres>=3.2.1",
+    "mcp>=2.3.0",
+    "psycopg[binary]>=3.3.9",
+    "pydantic>=2",
+    "pydantic-settings>=2.16.3",
+    "pyyaml>=6.0.3",
+    "ruamel-yaml>=0.18",
+    "sqlalchemy[asyncio]>=2.1.8",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[project.scripts]
+adlc = "adlc.cli:main"
+
+# Like devDependencies. `uv sync` installs this group by default.
+[dependency-groups]
+dev = [
+    "mypy",
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
+    "types-pyyaml",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]  # pycodestyle, pyflakes, isort, pyupgrade, bugbear, simplify
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]  # learn/ examples are not part of the suite
+asyncio_mode = "auto"  # `async def test_...` just works, like Jest
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.mypy]
+strict = true
+files = ["src"]

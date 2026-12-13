@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADLC v2 Build Plan</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --text: #1d1d1b; --muted: #6b6962; --line: #e4e1da;
+    --accent: #2f5bd3; --accent-soft: #e9eefc; --done: #2e7d4f; --done-soft: #e6f3eb;
+    --warn: #a4521a; --warn-soft: #fbeee3; --code-bg: #f3f1ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161614; --surface: #1f1f1c; --text: #ecebe6; --muted: #a09d95; --line: #34332f;
+      --accent: #8aa6ff; --accent-soft: #232b44; --done: #6fcf97; --done-soft: #1c2e23;
+      --warn: #f0a46a; --warn-soft: #3a2a1d; --code-bg: #2a2925;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161614; --surface: #1f1f1c; --text: #ecebe6; --muted: #a09d95; --line: #34332f;
+    --accent: #8aa6ff; --accent-soft: #232b44; --done: #6fcf97; --done-soft: #1c2e23;
+    --warn: #f0a46a; --warn-soft: #3a2a1d; --code-bg: #2a2925;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 20px; margin: 40px 0 8px; }
+  h3 { font-size: 16px; margin: 0; }
+  p { margin: 8px 0; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { background: var(--code-bg); padding: 14px; border-radius: 8px; overflow-x: auto; line-height: 1.45; margin: 8px 0; }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+  .box ul, .box ol { margin: 6px 0; padding-left: 20px; }
+  .progress { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: var(--done); transition: width .25s; }
+  .progress-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+  .progress-row label { color: var(--muted); font-size: 14px; cursor: pointer; }
+  .phase-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .phase-count { color: var(--muted); font-size: 14px; }
+  .step { display: grid; grid-template-columns: 26px 1fr; gap: 10px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+  .step.is-done { background: var(--done-soft); border-color: transparent; }
+  .step.is-done h3 { text-decoration: line-through; text-decoration-color: var(--muted); }
+  .step input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--done); cursor: pointer; }
+  .step .id { color: var(--muted); font-weight: 600; margin-right: 6px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+  .tag { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .tag.you { background: var(--warn-soft); color: var(--warn); }
+  .tag.ok { background: var(--done-soft); color: var(--done); }
+  .tag.plain { background: var(--code-bg); color: var(--muted); }
+  .tag.arch { background: transparent; color: var(--accent); border: 1px dashed var(--accent); }
+  .step dl { margin: 6px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 10px; }
+  .step dt { color: var(--muted); font-size: 13px; }
+  .step dd { margin: 0; min-width: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .table-wrap { overflow-x: auto; }
+  .hide-done .step.is-done { display: none; }
+  @media (max-width: 560px) {
+    .step dl { grid-template-columns: 1fr; }
+    .step dt { margin-top: 4px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>ADLC v2: build from scratch</h1>
+  <p class="sub">The production bug harness, rebuilt step by step in <code>v2/</code>: Jira bug → triage → evidence → root cause → Gate 1 → fix in Docker → validate → draft PR → Gate 2. Tick each step when its test is green. Ticks are saved in this browser only.</p>
+  <p class="sub"><strong>Demo targets:</strong> the React Native mobile app (errors from Sentry) and the Trinet assistant (Python, logs from Elasticsearch). Steps tagged <span class="tag arch">review</span> were added for these two repos and for safety gaps found in the 4 Dec review.</p>
+
+  <div class="progress" id="progress">
+    <div class="progress-row">
+      <strong id="progress-text">0 of 0 steps done</strong>
+      <label><input type="checkbox" id="hide-done"> Hide done steps</label>
+    </div>
+    <div class="bar"><div id="progress-bar"></div></div>
+  </div>
+
+  <h2>How each step works</h2>
+  <div class="box">
+    <ol>
+      <li><strong>Explain first.</strong> Claude explains the concept in 10 bullets or fewer, with the docs link.</li>
+      <li><strong>Practice.</strong> If a <code>v1/learn/harness</code> part is named, do it first (it is the same logic in miniature).</li>
+      <li><strong>Split.</strong> Claude writes boilerplate, config and tests. You write the core logic where Claude leaves <code># TODO(pravash)</code> with a hint.</li>
+      <li><strong>Green test.</strong> Run the "Done when" check. Don't start the next step on a red test.</li>
+      <li><strong>Review + quiz.</strong> Claude reviews your code and asks 3 questions. Then add 3–5 lines to <code>docs/learning-log.md</code> (shared at the repo root).</li>
+      <li><strong>Commit.</strong> One step = one small commit on a branch. Never merge to main.</li>
+    </ol>
+    <p>Run every command from <code>v2/</code>. No Makefiles: plain <code>uv</code>, <code>docker</code> and <code>docker compose</code> commands, so you see exactly what runs.</p>
+  </div>
+
+  <h2>Rules that never change</h2>
+  <div class="box">
+    <ul>
+      <li>The agent never merges, deploys, force-pushes or touches production data (Cloud Run, Upstash Redis, Firestore, production Qdrant).</li>
+      <li>Ask before any new dependency or paid service. Steps that need a yes are tagged <span class="tag">needs OK</span>.</li>
+      <li>No secrets in code, config, logs or commits. Secrets come from <code>v2/.env</code> (gitignored); names only in <code>.env.example</code>.</li>
+      <li>Every model call gets redacted text only, and every tool result is redacted and defanged before the model sees it. The coding agent sees the approved fix plan, never the raw ticket.</li>
+      <li>Hard caps, checked in code: RCA 15 tool steps / $0.60 / 10 min. Fix 25 steps an attempt × 3 attempts / $1.40 / 20 min each. Run $2.05 (stage caps add to $2.00; the $0.05 covers triage and retries). Day $25, then intake pauses. Diff ≤ 10 files and ≤ 300 lines, no CI, migration or lockfile paths, and no per-service blocked paths (native <code>ios/</code> and <code>android/</code>, assistant prompts).</li>
+      <li>Service accounts and service tokens only (<code>adlc-bot</code>). Never personal accounts or browser cookies.</li>
+      <li>One Jira bug = one LangGraph thread (<code>thread_id</code> = ticket key). Max 2 active runs at once; runs parked at a gate do not count.</li>
+      <li>The dashboard is optional. Gate 1 is decided on Jira, Gate 2 by merging on GitHub, and the CLI does both, so the flow never depends on the UI.</li>
+      <li>Not needed for the pilot: a hosted vector DB, a paid observability tool, a GitHub App or Kubernetes. One VM with Docker runs it all: our Postgres plus the Langfuse v3 stack (its own Postgres database, ClickHouse, Redis and MinIO). Storage map: diagrams page 5.</li>
+    </ul>
+    <p>Tags: <span class="tag you">You write the core</span> <span class="tag">Claude writes it</span> <span class="tag plain">Claude + you</span> <span class="tag you">needs OK</span> = new dependency or paid service, ask first. <span class="tag arch">architect</span> = not in the diagram; added in the architecture review because the design needs it. <span class="tag arch">review</span> = added in the 4 Dec review (Sentry, React Native, Python assistant, safety gaps).</p>
+  </div>
+
+  <h2>Agents and tools</h2>
+  <p>Two agents and one single model call. Everything else is plain code, on purpose.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Kind</th><th>Model</th><th>Tools</th><th>Limits</th><th>Steps</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Triage</strong></td><td>One structured call, not an agent: text in, <code>Triage</code> JSON out, no loop</td><td>Haiku 5.5</td><td>none</td><td>1 call, about $0.001</td><td>4.2</td></tr>
+      <tr><td><strong>Root-cause agent</strong></td><td>Agent: a tool loop that decides what to look at next</td><td>Sonnet 5.5</td><td>7, all read-only: <code>search_code</code> (ripgrep), <code>read_file</code>, <code>query_logs</code>, <code>git_log</code>, <code>git_blame</code>, <code>find_symbol</code>, <code>find_references</code> (Serena)</td><td>15 steps, $0.60, 10 min</td><td>5.1–5.6</td></tr>
+      <tr><td><strong>Fix agent</strong></td><td>Agent: a tool loop that edits code inside the container</td><td>Sonnet 5.5</td><td>5: <code>read_file</code>, <code>edit_file</code>, <code>search_code</code>, <code>run_tests</code>, <code>run_lint</code></td><td>25 steps × 3 attempts, $1.40, 20 min each</td><td>7.1, 7.6, 7.7</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="box">
+    <ul>
+      <li><strong>One row each in the <code>agents</code> table</strong> (<code>triage</code>, <code>rca</code>, <code>fix</code>), with a versioned system prompt and the allowed tools, so every run records the exact prompt it used.</li>
+      <li><strong>Plain code, never a model:</strong> intake, claim, evidence pack, grounding, diff guard, gitleaks, validate, open PR, both gates, exits, memory writes. These must be predictable, testable and cheap. Grounding must stay code because its job is to check the model.</li>
+      <li><strong>Skills: none for the pilot.</strong> A skill is a bundle of instructions an agent loads when a task matches; it pays off when one agent faces many kinds of task. Each agent here has one narrow job, so its system prompt covers it. The fix agent gets each repo's own rules from the <code>CLAUDE.md</code> in the clone (step 7.7).</li>
+      <li><strong>Bug-class prompt modules (step 5.7):</strong> the pilot's light version of skills. Build the hook now; write modules only after the shadow pilot shows which bug classes fail (likely first: date/timezone, null handling, React Native state).</li>
+      <li><strong>Add later, only if needed:</strong> if step 7.1 picks the Agent SDK, one or two shared skills (for example "write a failing test first", "run this repo's tests"). No second RCA agent as a reviewer: grounding catches invented claims for free. Plan, design and release agents belong to a later phase, not the bug harness.</li>
+    </ul>
+  </div>
+
+  <h2>Folder structure</h2>
+  <p>A <code>src/</code> layout: like a package with a <code>src/</code> folder in a JS monorepo, tests can only import what is installed, not stray files.</p>
+<pre>v2/
+├── index.html               this checklist
+├── README.md                how to run v2 (step 11.2)
+├── pyproject.toml, uv.lock  v2's own Python project (not shared with v1)
+├── .env.example             secret names only
+├── config/adlc.yaml         the ONE config: models, prices, caps, labels, services
+├── src/adlc/
+│   ├── core/                config.py, models.py (Pydantic), cost.py, errors.py
+│   ├── db/                  tables.py (SQLAlchemy), session.py, repos.py
+│   ├── llm/                 types.py, base.py (Protocol), mock.py, anthropic.py
+│   ├── agent/               loop.py, tools.py, compact.py
+│   ├── privacy/             redact.py, defang.py
+│   ├── evidence/            builder.py, render.py
+│   ├── rca/                 tools.py, grounding.py, agent.py
+│   ├── fix/                 brief.py, tools.py, agent.py
+│   ├── sandbox/             base.py (Protocol), local.py, docker.py
+│   ├── guards/              tracker_guard.py, diff_guard.py, secrets.py, github_guard.py
+│   ├── adapters/
+│   │   ├── tracker/         file.py (fixtures), jira_dc.py (REST v2)
+│   │   ├── prs/             local.py (markdown + patch), github.py
+│   │   ├── errors/          sentry.py (mobile app)
+│   │   └── logs/            fixture.py, elastic.py (assistant)
+│   ├── graph/               state.py, build.py, router.py, nodes/ (one file per node)
+│   ├── api/                 FastAPI app for the optional dashboard
+│   ├── runner.py            poll, start, resume
+│   └── cli.py               adlc run | approve | reject | merge | close | status
+├── migrations/              Alembic
+├── tests/                   unit/, integration/ (Postgres, Docker), e2e/
+├── fixtures/                scenarios/ (copied from v1), repo_template/ (the buggy repo)
+├── evals/                   golden past bugs per repo (step 9.6)
+├── docker/                  test.Dockerfile, sandbox-mobile.Dockerfile, sandbox-assistant.Dockerfile
+├── infra/                   docker-compose.yml (Postgres; Langfuse optional)
+└── apps/admin/              the dashboard, copied from v1 (optional)
+
+Shared at the repo root, not inside v2/:
+docs/                        learning-log.md, decisions/, data-model.md, harness/ (spec + diagrams)</pre>
+
+  <div id="phases"></div>
+
+  <h2>Diagram coverage</h2>
+  <p>Every item in <code>docs/harness/harness-diagrams.pdf</code> (rev 2, 4 Dec: 5 pages, design A), and the step that builds it.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Diagram item</th><th>Page</th><th>Step</th></tr></thead>
+    <tbody>
+      <tr><td>Intake: JQL poll every 60 s, <code>adlc-agent</code>, sleep when empty</td><td>1</td><td>3.3</td></tr>
+      <tr><td>Claim: <code>adlc-picked</code>, run row; max 2 runs busy</td><td>1</td><td>3.3</td></tr>
+      <tr><td>Triage on Haiku, about $0.001; not a code bug → hand back</td><td>1</td><td>4.2</td></tr>
+      <tr><td>Evidence pack: ES logs, stack, git log; PII redact + defang; needs-info</td><td>1</td><td>4.1, 4.3, 4.5</td></tr>
+      <tr><td>Root cause on Sonnet, read-only tools, ≤ 15 steps, grounding; low confidence → RCA only</td><td>1</td><td>5.1–5.5</td></tr>
+      <tr><td>RCA posted as a Jira comment</td><td>1</td><td>5.5</td></tr>
+      <tr><td>Gate 1: human on Jira, <code>interrupt()</code> waits; rejected → end</td><td>1</td><td>6.1, 6.2</td></tr>
+      <tr><td>Fix: Agent SDK in Docker, ≤ 25 steps × 3 attempts; could-not-fix</td><td>1</td><td>7.1, 7.7, 7.10</td></tr>
+      <tr><td>Validate: related tests, lint, diff guard, gitleaks; fail → next attempt</td><td>1</td><td>7.6, 7.8–7.10</td></tr>
+      <tr><td>Draft PR: <code>adlc/KEY-slug</code>, RCA + cost in body; push refused → keep branch</td><td>1</td><td>8.1, 8.2</td></tr>
+      <tr><td>Gate 2: human merges on GitHub, agent only records; closed → end, merged → Done</td><td>1</td><td>8.3</td></tr>
+      <tr><td>Clean exit: Jira comment + label, run closed</td><td>1</td><td>8.4</td></tr>
+      <tr><td><code>thread_id</code> = ticket key, restart resumes, gates wait days in Postgres</td><td>1</td><td>2.4, 3.5</td></tr>
+      <tr><td>Webhook later</td><td>1</td><td>3.6</td></tr>
+      <tr><td>Caps: steps, USD, minutes, run, day; diff size and blocked paths</td><td>1</td><td>0.5, 2.2, 7.8</td></tr>
+      <tr><td>Never: merge, deploy, force-push, prod data, ticket text to the coder, personal accounts</td><td>1</td><td>Rules, 3.2, 7.7, 8.2</td></tr>
+      <tr><td>Jira DC REST v2 (httpx, PAT); Rovo MCP kept for the Cloud demo; JiraGuard</td><td>2</td><td>3.2, 3.4</td></tr>
+      <tr><td>Elasticsearch client (read-only key, fixed index, ±15 min)</td><td>2</td><td>4.5</td></tr>
+      <tr><td>git CLI: log, blame, deploy tags</td><td>2</td><td>4.3, 5.2</td></tr>
+      <tr><td>Sentry API (required for the mobile app)</td><td>2</td><td>4.6</td></tr>
+      <tr><td><code>pii.py</code>; Presidio upgrade for names</td><td>2</td><td>4.1</td></tr>
+      <tr><td>Claude Sonnet 5.5 + Haiku 5.5, prompt caching, JSON to RootCause</td><td>2</td><td>9.1</td></tr>
+      <tr><td>ripgrep</td><td>2</td><td>5.2, 7.3, 7.6</td></tr>
+      <tr><td>Serena MCP (LSP symbols and references)</td><td>2</td><td>5.3</td></tr>
+      <tr><td>tree-sitter repo map (optional)</td><td>2</td><td>5.3</td></tr>
+      <tr><td>Claude Agent SDK (alt: own tool loop)</td><td>2</td><td>7.1, 7.7</td></tr>
+      <tr><td>Docker + docker-py, one container per attempt</td><td>2</td><td>7.4</td></tr>
+      <tr><td>Egress proxy (Squid or FastAPI gateway)</td><td>2</td><td>7.5</td></tr>
+      <tr><td>gVisor <code>runsc</code> (optional)</td><td>2</td><td>7.4</td></tr>
+      <tr><td>testmon / <code>jest --findRelatedTests</code></td><td>2</td><td>7.6</td></tr>
+      <tr><td>gitleaks; Semgrep OSS (optional)</td><td>2</td><td>7.9</td></tr>
+      <tr><td>GitHub REST, fine-grained token, draft only</td><td>2</td><td>8.2</td></tr>
+      <tr><td>LangGraph PostgresSaver</td><td>2</td><td>2.4</td></tr>
+      <tr><td>PostgresStore + pgvector</td><td>2</td><td>9.3</td></tr>
+      <tr><td>Langfuse self-hosted</td><td>2</td><td>9.2</td></tr>
+      <tr><td>Postgres 16: runs, events, artifacts, approvals</td><td>2</td><td>0.4, 1.2–1.4</td></tr>
+      <tr><td>L1: prompt order, cache breakpoint, ≤ 80k tokens, 4k output</td><td>3</td><td>5.6, 9.1</td></tr>
+      <tr><td>L1 compaction: caps at source, 2-line summaries at 60k, re-read files</td><td>3</td><td>5.2, 5.6</td></tr>
+      <tr><td>L2: typed run state, checkpoint every node, ids not blobs</td><td>3</td><td>2.3, 2.4, 4.4</td></tr>
+      <tr><td>L3: artifacts by id, redacted, 90 days</td><td>3</td><td>4.4, 9.4</td></tr>
+      <tr><td>L4: past RCAs + service notes, written only after merge, top 3 at RCA</td><td>3</td><td>9.3</td></tr>
+      <tr><td>Sandbox session per attempt; repo <code>CLAUDE.md</code>; fresh attempt with plan + last failure</td><td>3</td><td>7.7</td></tr>
+      <tr><td>Retention: sandbox gone each run, checkpoints 30 d, artifacts 90 d, traces 30 d</td><td>3</td><td>7.4, 9.4</td></tr>
+      <tr><td>Host holds all tokens; nothing secret in the box</td><td>4</td><td>7.4, 7.5</td></tr>
+      <tr><td>Box: CI image, user 1000, read-only fs, <code>/work</code> volume, 512 MB <code>/tmp</code>, 2 CPU, 4 GB, 256 pids, 20 min</td><td>4</td><td>7.3, 7.4</td></tr>
+      <tr><td>Internal <code>adlc-sandbox</code> network; internet and prod blocked</td><td>4</td><td>7.4, 7.5</td></tr>
+      <tr><td>Image built nightly, pinned by digest</td><td>4</td><td>7.3</td></tr>
+      <tr><td>Host shallow-clones the release branch; the token never enters the box</td><td>4</td><td>7.4</td></tr>
+      <tr><td>Bash limited to commands in config</td><td>4</td><td>7.2, 7.6</td></tr>
+      <tr><td>Collect: host reads the diff and test JSON</td><td>4</td><td>7.6, 7.7</td></tr>
+      <tr><td>Guard on the host; git push by the orchestrator</td><td>4</td><td>7.8, 7.9, 8.2</td></tr>
+      <tr><td>Destroy in <code>finally</code>, even on crash; never mount <code>docker.sock</code></td><td>4</td><td>7.4</td></tr>
+      <tr><td>Design A: loop and model calls on the host, box with <code>--network none</code>, tools as <code>docker exec</code></td><td>4</td><td>7.1, 7.4</td></tr>
+      <tr><td>Our tables (Alembic), checkpointer tables, store tables in one <code>adlc</code> database</td><td>5</td><td>1.2–1.4, 2.4, 9.3</td></tr>
+      <tr><td>Langfuse v3 stack kept separate; what is never stored; retention per store</td><td>5</td><td>9.2, 9.4, 11.0</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Reuse from v1</h2>
+  <p>Read the v1 file after your version is green, never before. Copy only what is marked "copy".</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>v2</th><th>v1 source</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td><code>apps/admin/</code></td><td><code>v1/apps/admin/</code></td><td>Copied (done)</td></tr>
+      <tr><td><code>fixtures/scenarios/</code></td><td><code>v1/fixtures/harness/scenarios/</code></td><td>Copy</td></tr>
+      <tr><td><code>fixtures/repo_template/</code></td><td><code>v1/demo/repo_template/</code></td><td>Copy</td></tr>
+      <tr><td><code>privacy/redact.py</code></td><td><code>v1/services/orchestrator/orchestrator/pii.py</code></td><td>Copy, then wrap</td></tr>
+      <tr><td><code>db/tables.py</code>, <code>migrations/</code></td><td><code>v1/services/api/app/models.py</code>, <code>v1/services/api/migrations/</code></td><td>Reference</td></tr>
+      <tr><td><code>core/config.py</code></td><td><code>v1/services/orchestrator/orchestrator/adlc_config.py</code>, <code>harness/config.py</code></td><td>Reference (merge the two)</td></tr>
+      <tr><td><code>llm/</code>, <code>core/cost.py</code></td><td><code>harness/llm/*</code>, <code>harness/cost.py</code></td><td>Reference</td></tr>
+      <tr><td><code>agent/</code>, <code>rca/</code>, <code>fix/</code></td><td><code>harness/agent/*</code>, <code>harness/rca/*</code>, <code>harness/fix/agent.py</code></td><td>Reference</td></tr>
+      <tr><td><code>sandbox/</code></td><td><code>v1/services/agent-runner/agent_runner/sandbox.py</code> (has a tested <code>docker_run_args()</code>)</td><td>Reference</td></tr>
+      <tr><td><code>guards/</code></td><td><code>harness/guards/*</code>, <code>v1/services/demo/adlc_demo/jira_guard.py</code>, <code>github_guard.py</code></td><td>Reference</td></tr>
+      <tr><td><code>adapters/prs/github.py</code></td><td><code>v1/services/demo/adlc_demo/gitops.py</code>, <code>publish_repo.py</code></td><td>Reference</td></tr>
+      <tr><td><code>graph/</code>, <code>cli.py</code></td><td><code>harness/graph.py</code>, <code>harness/cli.py</code>, <code>harness/runner.py</code></td><td>Reference</td></tr>
+      <tr><td>practice</td><td><code>v1/learn/harness/part01</code>–<code>part08</code></td><td>Do before the matching step</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><code>harness/</code> = <code>v1/services/orchestrator/orchestrator/harness/</code>. v1 still runs: <code>cd v1</code>, then its own commands (see <code>docs/HANDOFF.md</code>).</p>
+
+  <h2>What the v1 analysis found</h2>
+  <div class="box">
+    <ol>
+      <li><strong>Two engines in v1.</strong> <code>v1/services/demo</code> (live Jira through Atlassian Cloud MCP, SQLite, a docs-only "fix") and <code>orchestrator/harness</code> (mock model, full flow with 2 fix attempts). v2 follows the harness design.</li>
+      <li><strong>Config is split.</strong> <code>v1/adlc.yaml</code> says project ADLC, its <code>harness:</code> block says SCRUM, and <code>v1/services/demo/adlc_demo/config.py</code> hardcodes values. v2 has one <code>config/adlc.yaml</code>.</li>
+      <li><strong>Prices disagree.</strong> <code>telemetry.py</code> has stale model names; the harness reads <code>adlc.yaml</code>. v2 has one cost module.</li>
+      <li><strong>PII redaction is not wired</strong> into the v1 demo's <code>rootcause.py</code>. v2 tests that no email or phone reaches any model call.</li>
+      <li><strong>Docker was designed but never run.</strong> Only <code>LocalSandbox</code> (a temp copy) runs today. v2 runs the fix in a real container.</li>
+      <li><strong>Sandbox design conflict.</strong> The diagrams PDF (page 4) puts the Agent SDK inside the box behind an egress proxy. <code>docs/HANDOFF.md</code> says the newer design keeps the agent loop on the host and gives the box no network. Decide at step 7.1.</li>
+      <li><strong>Jira path.</strong> Trinet runs Jira Data Center, which has no MCP. v1's live run failed today at the Atlassian Cloud MCP handshake. v2 builds a DC REST v2 adapter; Cloud MCP stays a v1 demo.</li>
+      <li><strong><code>docs/brief.md</code> is missing.</strong> <code>CLAUDE.md</code> calls it the source of truth for scope, but it is not in the repo.</li>
+      <li><strong>v1 is frozen and green.</strong> The work in progress was committed (<code>d484acb</code>), then all code moved into <code>v1/</code> on branch <code>restructure/v1-v2</code>. From <code>v1/</code>: 511 Python tests and 60 dashboard tests pass, ruff and mypy are clean, and the harness demo runs end to end.</li>
+    </ol>
+  </div>
+</main>
+
+<script>
+  // Each step: [id, title, owner, tags, build, doneWhen]. owner: "Claude", "You" or "Both".
+  const PHASES = [
+    { title: "Phase 0 · Foundation: project, tooling, Docker", steps: [
+      ["0.0", "Brief, scope and metrics", "Both", ["review"], "<code>docs/brief.md</code> (CLAUDE.md already points to it): demo targets are the React Native mobile app (errors from Sentry) and the Trinet assistant (Python, logs from Elasticsearch); bug classes in scope; what is handed back; the 5 pilot metrics: RCA approval rate at Gate 1, fail-to-pass rate, PR merge rate, cost per bug, time from claim to draft PR.", "brief committed; scope and metrics agreed with your lead"],
+      ["0.1", "v2 Python project", "Claude", [], "<code>pyproject.toml</code> with Python 3.12, <code>src/adlc/</code> package, deps already approved in v1 (pydantic, pyyaml, langgraph, sqlalchemy, alembic, asyncpg, psycopg, fastapi, uvicorn; dev: pytest, pytest-asyncio, ruff, mypy, httpx).", "<code>uv sync</code> succeeds"],
+      ["0.2", "Lint, types, tests", "Claude", [], "ruff + mypy strict on <code>src/</code> + pytest (asyncio auto) config; <code>tests/unit/test_smoke.py</code>.", "<code>uv run ruff check . &amp;&amp; uv run mypy src &amp;&amp; uv run pytest -q</code> is green"],
+      ["0.3", "Docker test runner", "Claude", ["docker"], "<code>docker/test.Dockerfile</code> (python:3.12-slim, uv pinned to the host version, frozen lock) + <code>.dockerignore</code>.", "<code>docker build -f docker/test.Dockerfile -t adlc-v2-test . &amp;&amp; docker run --rm adlc-v2-test</code> is green"],
+      ["0.4", "Postgres in Docker", "Claude", ["docker"], "<code>infra/docker-compose.yml</code>: Postgres 16 on host port 5434 (Homebrew uses 5432, v1 uses 5433), compose project name <code>adlc-v2</code>, healthcheck, its own volume.", "<code>docker compose --env-file .env -f infra/docker-compose.yml up -d --wait</code> reports healthy"],
+      ["0.5", "One typed config", "You", [], "<code>config/adlc.yaml</code> + <code>core/config.py</code>: Strict base with <code>extra=\"forbid\"</code>, money as <code>Decimal</code>, <code>commands()</code> fills <code>{python}</code>. Holds models, prices, all caps (steps, USD, minutes, diff size), labels, approver list, test/lint commands.", "the real file loads; a typo key fails with the right error"],
+      ["0.6", "Secrets setup", "Claude", [], "<code>.env.example</code> (names only), a settings class that reads <code>.env</code>, a test that settings never print values. Service-account tokens only (<code>adlc-bot</code>), never personal ones.", "test green; <code>git check-ignore v2/.env</code> matches"],
+      ["0.7", "Service catalog and repo profiles", "You", ["review"], "<code>services:</code> block in <code>config/adlc.yaml</code>, one entry each for <code>mobile-app</code> (React Native, TypeScript) and <code>trinet-assistant</code> (Python): repo, target branch, release tag pattern, error source (Sentry project or ES index), sandbox image digest, test, lint and typecheck commands, blocked paths, approvers. The repo profile (build, test and style rules, tests to skip offline) lives here when the repo has no <code>CLAUDE.md</code>.", "both entries load; a service that triage names but the catalog lacks hands the ticket back"],
+      ["0.8", "Run mode", "Claude", ["review"], "<code>mode: rca_only | full</code> in config, overridable per service. <code>rca_only</code> ends the run after <code>post_rca</code> with a clean exit; used for the shadow pilot (11.3) and for assistant prompt bugs (4.2).", "an <code>rca_only</code> run posts the RCA and never reaches the fix node"],
+    ]},
+    { title: "Phase 1 · Data: domain models and Postgres", steps: [
+      ["1.1", "Domain models", "You", [], "<code>core/models.py</code>: Ticket, Triage, StackFrame, LogLine, ErrorEvent (Sentry: release, platform, frames, breadcrumbs), Commit, EvidenceItem, EvidencePack (with <code>base_sha</code>), RootCause, Attempt, PullRequest. RootCause: summary ≥ 20 chars, confidence low|medium|high, line ≥ 1, <code>files_to_change</code>, ruled-out causes, fix plan.", "a bad RootCause raises <code>ValidationError</code>; a good one round-trips through JSON"],
+      ["1.2", "DB tables", "Claude", [], "<code>db/tables.py</code> per <code>docs/data-model.md</code>: orgs, users, work_items, agents, runs, artifacts, approvals, events; add artifact kinds <code>evidence_pack</code>, <code>rca</code>, <code>diff</code>, <code>test_log</code>, <code>transcript</code> (review); UUID ids, <code>org_id</code> everywhere, varchar + CHECK enums, <code>numeric</code> money.", "mypy clean; you review it like a PR"],
+      ["1.3", "Alembic migration", "Both", ["docker"], "<code>migrations/</code>, first revision, <code>include_object</code> that ignores the checkpointer and store tables.", "<code>uv run alembic upgrade head</code>, then downgrade base, then upgrade head, all clean"],
+      ["1.4", "Repositories", "You", ["docker"], "<code>db/repos.py</code>: cancel (never delete) work items, append-only events, artifacts by id, one approval per run per gate. Every query filters by <code>org_id</code>.", "integration tests green against the <code>adlc_test</code> database"],
+    ]},
+    { title: "Phase 2 · Engine skeleton: LLM port, cost, graph, gates", steps: [
+      ["2.1", "LLM types and the mock", "You", ["learn 01"], "<code>llm/types.py</code> (Usage, ToolSpec, ToolCall, Message, StepResult, JsonResult), <code>llm/base.py</code> (LLM Protocol: <code>complete_json()</code>, <code>step()</code>), <code>llm/mock.py</code> replaying <code>fixtures/scenarios/*/llm/&lt;key&gt;.json</code>.", "plays in order; one cursor per key; refuses tools not offered; runs-out error"],
+      ["2.2", "Cost, budget and deadlines", "You", ["learn 02"], "<code>core/cost.py</code>: <code>cost_of(usage, prices)</code> with 4 token counts ÷ 1,000,000; <code>worst_case()</code>; <code>Budget.check/charge/to_state/from_state</code>. Plus a wall-clock deadline per stage: RCA 10 min, each fix attempt 20 min.", "1M of each token on Sonnet prices = $14.60; stage and run caps raise; an expired deadline stops the next call"],
+      ["2.3", "Graph with stub nodes and both gates", "You", ["learn 07"], "<code>graph/</code>: State TypedDict (ticket, triage, evidence_ref, rca, attempts, spent, outcome; ids, not blobs), Deps dataclass, nodes claim → triage → evidence → root_cause → post_rca → gate_rca → fix → validate → open_pr → gate_merge, plus <code>exit</code>; router <code>go(next)</code>; gates use <code>interrupt()</code>.", "with InMemorySaver: stops at gate_rca; resume moves to gate_merge; reject ends at exit"],
+      ["2.4", "Postgres checkpointer", "Both", ["docker"], "PostgresSaver, checkpoint after every node, <code>thread_id</code> = ticket key. Gates can wait days because state is in Postgres, not RAM.", "pause at Gate 1, open a second saver (a 'restart'), resume to the end"],
+      ["2.5", "CLI", "Claude", [], "<code>cli.py</code>: <code>uv run adlc run|approve|reject|merge|close|status|pause|unpause &lt;KEY&gt;</code>. Works with no dashboard.", "run, approve and merge work as separate commands; the run survives between them"],
+      ["2.6", "Idempotent side effects", "Both", ["architect"], "<code>graph/effects.py</code>: every Jira and GitHub write goes through one function that checks <code>events.dedupe_key</code> (thread, node, action, attempt) first and records it after success. Needed because a resumed node re-runs from its first line.", "crash right after <code>post_rca</code>, resume: exactly one RCA comment on the ticket"],
+    ]},
+    { title: "Phase 3 · Jira: tracker port, guard, intake", steps: [
+      ["3.1", "Tracker port and file tracker", "Both", [], "<code>Tracker</code> Protocol (search, get, comment, add/remove label, transition, read label history) + <code>adapters/tracker/file.py</code> seeded from <code>scenario.json</code>.", "tests on the fixture tickets green"],
+      ["3.2", "Tracker guard", "You", [], "<code>guards/tracker_guard.py</code> (JiraGuard): project key + only this run's ticket + only while it has <code>adlc-agent</code>, re-read before every write; only comments, labels, transitions.", "writing to another ticket fails; removing the label stops writes"],
+      ["3.3", "Claim, intake poller, kill switch", "You", [], "<code>claim</code> node (label <code>adlc-picked</code>, comment, run row). <code>runner.poll_once()</code>: JQL (project, <code>adlc-agent</code>, status Ready for agent) every 60 s, sleep 60 s when empty; max 2 active runs (runs parked at a gate do not count), the rest wait in Ready for agent; one runner process only, held by a Postgres advisory lock (review); the $25 day cap pauses intake. <code>adlc pause</code> stops new claims (architect).", "third ticket waits; a claimed ticket is not claimed twice; day cap and pause stop intake; two runs parked at Gate 1 do not block a third; a second runner exits at start"],
+      ["3.4", "Jira Data Center adapter", "Both", ["needs OK"], "<code>adapters/tracker/jira_dc.py</code>: REST v2, PAT as Bearer, httpx async (moves from dev to main dep). DC has no official MCP; Atlassian Rovo MCP stays the v1 Cloud demo. Tested with recorded responses through <code>httpx.MockTransport</code>.", "adapter passes the same tests as the file tracker"],
+      ["3.5", "Restart recovery", "You", ["architect"], "on start, the runner lists unfinished threads in the checkpointer and resumes every one that is not parked at a gate.", "kill the process during the fix, start again: the run continues from its last checkpoint with no duplicate comments"],
+      ["3.6", "Jira webhook", "Claude", ["optional"], "later, when Trinet allows it: a webhook into <code>events</code> (deduped by <code>dedupe_key</code>) wakes the runner; polling stays as the fallback.", "the same webhook delivered twice is processed once"],
+    ]},
+    { title: "Phase 4 · Triage, privacy, evidence", steps: [
+      ["4.1", "Redact and defang", "You", ["review"], "<code>privacy/redact.py</code> (wraps v1 <code>pii.py</code>): email, phone, SSN, bank account and routing numbers, date of birth, street address, employee and user ids, plus secrets (API keys, bearer tokens, JWTs, passwords in URLs). <code>privacy/defang.py</code> (untrusted text inside <code>&lt;untrusted&gt;</code> tags). Both run on the evidence pack AND on every tool result before it reaches a model. Assistant chat transcripts are dropped from evidence, not just redacted. Upgrade path for person names: Microsoft Presidio (optional, needs OK).", "a fixture with each PII and secret type leaves no trace; a <code>query_logs</code> and a <code>git_blame</code> result come back redacted; tags cannot be closed from inside the text"],
+      ["4.2", "Triage node (Haiku)", "You", [], "budget check → <code>llm.complete_json(\"triage\")</code> on redacted text → charge → <code>Triage.model_validate</code> (bug class, service, can-we-handle). About $0.001 a call. Not a code bug → <code>exit_reason = \"not_code_bug\"</code> (hand back). Also hand back (review): native mobile crashes (Objective-C, Swift, Kotlin or Java frames) and visual or layout-only bugs, which Jest cannot prove fixed. Assistant prompt or answer-quality bugs → <code>rca_only</code>.", "the <code>not-a-code-bug</code> scenario exits with the comment and the <code>adlc-exit</code> label; a native-crash scenario hands back; a prompt-bug scenario stops after the RCA"],
+      ["4.3", "Evidence pack", "You", [], "<code>evidence/builder.py</code>: in-app stack frames only; logs ±15 min around first seen, top 50, deduped, redacted; git CLI on the host: <code>git log</code> of those files for 14 days, <code>git blame</code> on the frame lines, the last 3 deploy tags; code ±40 lines a frame. Empty → <code>needs_info</code>. Base commit (review): the mobile pack is pinned to the git tag of the Sentry <code>release</code>, the assistant pack to the deployed commit, saved as <code>base_sha</code>. History comes from a full mirror cache per repo on the host (<code>git clone --mirror</code>, then <code>git fetch</code> each run), not a shallow clone, so <code>git log</code> and <code>git blame</code> work.", "no <code>example.com</code> in the pack; the out-of-window log is gone; only commit <code>a1b2c3d</code> is kept; the pack records <code>base_sha</code>"],
+      ["4.4", "Events and artifacts (L2 + L3)", "Claude", ["docker"], "every node writes an event row (stage, model, tokens, USD); big blobs (evidence JSON, RCA markdown, diffs, test logs, transcripts) go to <code>artifacts</code>, redacted only; state keeps only the ids so checkpoints stay small.", "a full mock run leaves one event per stage and checkpoints under a few KB"],
+      ["4.5", "Elasticsearch log source", "Both", ["needs OK"], "<code>adapters/logs/elastic.py</code> behind the same LogSource port as <code>fixture.py</code>: read-only API key, fixed index pattern, for the assistant's logs: query by error or trace id, conversation text dropped, ±15 min, top 50, deduped, redacted. Recorded responses in tests (alt: OpenSearch client).", "passes the same tests as the fixture log source"],
+      ["4.6", "Sentry error source (mobile app)", "Both", ["needs OK", "review"], "<code>adapters/errors/sentry.py</code> behind an ErrorSource port: read-only internal-integration token (<code>event:read</code>, <code>project:read</code>), httpx. Find the issue from the Sentry link or issue id in the ticket; read the latest event: <code>release</code> (app version), platform, OS, device, in-app frames, last 20 breadcrumbs; drop user, IP and request bodies; redact the rest. Frames must be symbolicated by Sentry (source maps and Hermes bundles uploaded per release); minified frames such as <code>index.android.bundle:1:23456</code> → <code>needs_info</code> naming the release whose source maps are missing. Recorded responses in tests.", "a recorded event gives in-app TS frames with file:line and the release; a minified-only event exits <code>needs_info</code>; no user or IP in the pack"],
+      ["4.7", "Duplicate check", "Claude", ["review"], "before the evidence pack: same service + same error signature (Sentry issue id, or exception type + top in-app frame) as an active run or an open <code>adlc/*</code> PR → comment with the link, <code>exit_reason = \"duplicate\"</code>.", "a second ticket for the same Sentry issue exits with a link to the first run"],
+    ]},
+    { title: "Phase 5 · Root cause agent (Sonnet)", steps: [
+      ["5.1", "Agent loop", "You", ["learn 03"], "<code>agent/loop.py</code>: budget and deadline check → <code>llm.step()</code> → charge → run tools → append → repeat; stops on done, max steps (15 for RCA), budget or deadline.", "tool call then final answer; max steps; budget stops before the call; deadline stops"],
+      ["5.2", "Read-only RCA tools (ripgrep)", "Both", ["needs OK"], "<code>rca/tools.py</code>: <code>search_code</code> runs ripgrep (<code>rg --json</code>, pattern passed as an argument, never through a shell, only inside the clone, 50 hits); <code>read_file</code> (300 lines, path stays in the repo); <code>query_logs</code> (100 lines, 24 h window); <code>git_log</code> and <code>git_blame</code> (20 commits). Errors come back as <code>\"error: ...\"</code> text. ripgrep is a binary (already on your Mac; alt: <code>git grep</code>).", "<code>../</code> paths are refused; the 51st hit is cut; a pattern with shell characters is searched, not run"],
+      ["5.3", "Symbol tools (Serena MCP)", "Both", ["needs OK"], "<code>rca/symbols.py</code>: start Serena (MIT, LSP-based) as an MCP server over stdio on the clone for this run, stop it in <code>finally</code>; expose read-only <code>find_symbol</code> and <code>find_references</code> (20 results each) through the same Tool interface. MCP client as in <code>v1/learn/stage3</code>. Fallbacks: universal-ctags, or a tree-sitter repo map for very large repos (optional).", "<code>find_references</code> on the buggy function in <code>repo_template</code> returns its call sites; no Serena process is left after the run"],
+      ["5.4", "Grounding", "You", ["learn 04"], "<code>rca/grounding.py</code>: every file:line must exist in the clone; every quoted log line must be in the evidence pack; fewer than 2 evidence items left → confidence low. The final answer must validate against <code>RootCause</code>: one retry with the error, then fail.", "an invented file makes the RCA low confidence; invalid JSON twice fails the stage"],
+      ["5.5", "RCA and post nodes", "You", [], "<code>root_cause</code> saves the RCA as an artifact; low confidence or a cap hit → post what it has as an RCA-only comment, then exit; else <code>post_rca</code> comments the RCA on Jira and labels <code>adlc-rca-ready</code>.", "the scenario stops at Gate 1 with a high-confidence RCA comment"],
+      ["5.6", "Context layout and compaction (L1)", "You", [], "<code>agent/context.py</code>: order = system prompt + tool schemas (cache 1 h) → redacted evidence pack (cache 5 min) → agent turns; cache breakpoint right after the pack; at most 80k tokens a call; output <code>max_tokens</code> 4k; at 60k tokens of turns, older tool results become 2-line summaries; file contents are never kept in history (re-read on demand).", "a long mock run stays under 80k; the prefix before the breakpoint is byte-identical between steps"],
+      ["5.7", "Bug-class prompt modules (hook only)", "Claude", ["review"], "the RCA system prompt = base prompt + an optional module picked by triage's <code>bug_class</code> from config (for example <code>null_handling</code>, <code>date_timezone</code>, <code>rn_state</code>). Modules stay empty until the shadow pilot shows which classes fail; each module has a version recorded on the run, like the agent prompts.", "a configured module appears in the prompt and its version on the run row; with no module the prompt is the base prompt byte for byte"],
+    ]},
+    { title: "Phase 6 · Gate 1: RCA approval", steps: [
+      ["6.1", "Gate node and CLI decision", "You", [], "<code>gate_rca</code> uses <code>interrupt()</code>; the decision and the named approver go to <code>approvals</code>; reject → <code>exit_reason = \"rejected\"</code>. Side effects come after <code>interrupt()</code>.", "<code>uv run adlc approve SCRUM-101</code> continues; <code>reject</code> ends the run cleanly"],
+      ["6.2", "Approve on Jira", "You", [], "the human decides on Jira: the poller reads <code>adlc-rca-approved</code> / <code>adlc-rca-rejected</code> on tickets waiting at Gate 1, checks who set it against the approver list in config (a named person, never the bot), then resumes with <code>Command(resume={decision, by})</code>. CLI stays as a fallback; the dashboard is optional.", "a label from an approver resumes the run; a label from anyone else is ignored and answered with a comment"],
+      ["6.3", "Notify approvers and gate timeout", "Claude", ["review"], "<code>post_rca</code> @mentions the service's approvers from the catalog; <code>open_pr</code> requests them as reviewers. A run parked at either gate longer than <code>gate_timeout_days</code> (default 14) exits with <code>stale_gate</code>.", "with a fake clock past 14 days, a parked run ends with one comment"],
+      ["6.4", "Revise with a hint", "You", ["review"], "a third Gate 1 choice: an approver adds <code>adlc-rca-revise</code> plus a comment; the comment (redacted, defanged) joins the evidence as a hint and the RCA runs once more, inside the same $0.60 RCA cap. A second revise counts as reject.", "a revise posts exactly one new RCA; a second revise ends the run as rejected"],
+      ["6.5", "Code drift check", "You", ["review"], "after approval, before the fix: diff <code>files_to_change</code> between <code>base_sha</code> and the target branch head. No change → fix on head. Changed → re-run grounding on head; still grounded → fix, with a note in the PR; not grounded → comment that it may already be fixed, <code>exit_reason = \"code_moved\"</code>. Mobile releases lag main, so this matters most for the app.", "a fixture where main already changed the line exits <code>code_moved</code>; an untouched file goes on to the fix"],
+    ]},
+    { title: "Phase 7 · Fix in a Docker sandbox", steps: [
+      ["7.1", "Decide the sandbox design", "Both", ["decision"], "Two choices. Where: A = loop and model calls on the host, the box only runs commands and has no network (HANDOFF design); B = the agent runs in the box behind an egress proxy that holds the key (diagram p.4). Which loop: the Claude Agent SDK (Read, Edit, Grep, Bash allow-listed; diagram) or our own loop from 5.1 (alt; provider-neutral, already tested). Decided 2026-12-10: B + Claude Agent SDK in the box (fix stage only). Recorded in <code>docs/decisions/0002-v2-sandbox.md</code>.", "decision record committed; steps 7.3–7.5 follow it"],
+      ["7.2", "Sandbox port and local box", "You", ["learn 05"], "<code>sandbox/base.py</code> (Protocol) + <code>sandbox/local.py</code> as a <code>@contextmanager</code>: copy the repo to a temp dir, <code>git init</code> + baseline commit, yield, delete in <code>finally</code>. <code>run(name)</code> only runs commands named in config; no shell; timeout → exit 124.", "repo tests pass in the box; the box is gone after a crash; the original repo is untouched"],
+      ["7.3", "Sandbox images (one per service)", "Claude", ["docker", "review"], "<b>2026-12-10: one fixtures image built (Python + Agent SDK). The two service images wait for their repos.</b> From each service's own CI image, user 1000, nothing installed at run time. <code>docker/sandbox-mobile.Dockerfile</code>: Node from the app's <code>.nvmrc</code>, <code>node_modules</code> from the frozen lockfile, Jest, TypeScript, ESLint, ripgrep. <code>docker/sandbox-assistant.Dockerfile</code>: Python and deps from the lock file, pytest, ruff, ripgrep. With design B, also Node + the Agent SDK. Rebuilt nightly and run by digest (<code>@sha256:...</code>); start takes about 2–5 s.", "both images build; the catalog pins both digests; each repo's tests run inside its image with the network off"],
+      ["7.4", "Docker sandbox", "You", ["docker", "needs OK"], "<code>sandbox/docker.py</code>, same interface as local. Clone: the host shallow-clones the release branch the ticket names into a new volume (<code>git clone --depth 1 --branch</code>); the git token never enters the box. Run: <code>--read-only --tmpfs /tmp:size=512m --user 1000:1000 --cap-drop ALL --security-opt no-new-privileges --cpus 2 --memory 4g --pids-limit 256</code>, <code>--network none</code> (A) or the internal <code>adlc-sandbox</code> network (B), volume at <code>/work</code>, 20 min wall clock then <code>docker stop</code>. Optional <code>--runtime runsc</code> (gVisor) for Trinet prod. Destroy: <code>docker rm -f</code> + volume rm in <code>finally</code>. Docker CLI via subprocess (no new dep) or docker-py (needs OK). Never mount <code>docker.sock</code> or host folders.", "the box sees no network, no <code>.env</code>, no token; it is stopped at 20 min; it is removed even after a crash"],
+      ["7.5", "Egress proxy", "Both", ["needs OK", "docker"], "Squid or a small FastAPI gateway on the <code>adlc-sandbox</code> network: allows the model API host only, injects the API key header, logs every call and enforces the cost cap. The box sees only the proxy URL.", "any other host fails from the box; a model call works and the key is not in the box's env"],
+      ["7.6", "Fix tools", "You", ["needs OK", "review"], "Read, Edit, Write, Grep and Glob come from the Agent SDK. There is no Bash at all: our own <code>run_tests</code> and <code>run_lint</code> tools are the only way to run anything (<code>fix/tools.py</code>), and a PreToolUse hook checks every call. Built for Python; the mobile commands wait for that repo. Commands come from the service catalog. Mobile: <code>jest --findRelatedTests &lt;files&gt; --maxWorkers=2 --json</code>, then <code>tsc --noEmit</code> and ESLint on the changed files. Assistant: map each changed file to its tests by name (<code>foo.py</code> → <code>tests/**/test_foo.py</code>), <code>pytest --junitxml</code>, then ruff (and mypy if the repo uses it); tests that need the network or a live LLM are listed in the repo profile and skipped. Results are written into <code>/work</code>; the full suite runs in the real CI on the draft PR (8.5). Appium never runs in the box. Paths cannot leave <code>/work</code> or touch <code>.git</code>.", "a command not in the catalog is refused; only tests related to the changed file run; a network-only test is skipped, not failed"],
+      ["7.7", "Fix agent", "You", ["learn 06"], "<code>fix/brief.py</code> = approved RootCause (fix plan + <code>files_to_change</code>) + last failure summary; never the ticket text, never the old transcript. The repo's <code>CLAUDE.md</code> in the clone (build, test, style rules) goes into the system prompt. The agent writes a failing test that reproduces the bug first, then the fix. One attempt = new box + one Agent SDK session, at most 25 turns; collect: the host reads the git diff and test JSON from the volume and saves them as artifacts.", "the fix prompt never contains the ticket text; attempt 2 gets a failure summary, not attempt 1's transcript"],
+      ["7.8", "Diff guard and secret scan", "You", ["learn 06"], "<code>guards/diff_guard.py</code> on the host: empty diff, only <code>files_to_change</code> plus their tests, max 10 files, max 300 lines, blocked paths (CI, migrations, lockfiles, infra, secrets files, plus each service's list: mobile <code>ios/</code>, <code>android/</code>, <code>Podfile*</code>, <code>*.gradle</code>, dependency fields in <code>package.json</code>, metro and babel config, <code>app.json</code>, <code>fastlane/</code>, <code>.env*</code>; assistant prompt files, model config and dependency files), deleted tests, added skips. <code>guards/secrets.py</code>: scan added lines.", "each rule has a failing test"],
+      ["7.9", "gitleaks (and Semgrep later)", "Claude", ["needs OK"], "run gitleaks on the diff on the host, before any push (binary; alt: trufflehog). Semgrep OSS rules for risky patterns: optional, phase 2.", "a planted fake key in the diff fails the attempt"],
+      ["7.10", "Validate and retry", "You", [], "<code>validate</code> node on the host, testing in clean boxes the agent never touched: related tests green, fail-to-pass check green (7.11), lint and typecheck green, diff guard and gitleaks pass. Pass → <code>open_pr</code>; fail with attempts left (max 3, $1.40 for the fix stage) → <code>fix</code>; else <code>exit_reason = \"could_not_fix\"</code>.", "<code>coverage-keyerror</code>: attempt 1 fails, attempt 2 passes, all inside Docker"],
+      ["7.11", "Baseline and fail-to-pass", "You", ["review"], "before the agent starts an attempt, run the selected tests on the unchanged code: tests already red are recorded and left out, so a flaky or broken test cannot fail the attempt. After the attempt, the new test must fail on <code>base_sha</code> and pass with the patch. No new failing test → the attempt fails and <code>no reproducing test</code> goes into the next attempt's failure summary.", "a fix with no new test fails; a new test that also passes on base fails; a test red on the baseline is ignored"],
+    ]},
+    { title: "Phase 8 · Draft PR, Gate 2 and clean exits", steps: [
+      ["8.1", "Branch name and local PR", "You", [], "<code>branch_name()</code> = <code>adlc/&lt;KEY&gt;-&lt;words&gt;</code>, whole words, max 40 chars; <code>adapters/prs/local.py</code> writes <code>prs/&lt;KEY&gt;.md</code> (RCA, evidence, test output, cost) + <code>.patch</code>.", "the patch contains <code>COVERAGE.get(state, [])</code> and the new test file"],
+      ["8.2", "GitHub adapter", "Both", ["needs OK"], "<code>adapters/prs/github.py</code>: fine-grained token on one repo (contents + pull requests only), branch from the release branch, push from the host (never the box), <code>adlc/*</code> branches and draft PRs only; body = RCA summary, evidence, test output, run cost. Push refused or GitHub error → keep the branch, <code>exit_reason = \"push_refused\"</code>. Push once (review): branch exists with the same commit → skip; with a different commit → push to <code>adlc/&lt;KEY&gt;-&lt;words&gt;-2</code>. Never force-push.", "recorded-response tests green; the guard refuses <code>main</code> and non-draft PRs; a refused push exits with the branch kept; a resumed run never force-pushes"],
+      ["8.3", "Gate 2: merge on GitHub", "You", [], "the human merges on GitHub; the poller reads the PR state: merged → ticket Done; closed → <code>pr_closed</code>. The agent only records it and never merges. <code>adlc merge</code> stays for the offline demo.", "a recorded 'merged' PR ends the run with the ticket Done"],
+      ["8.4", "Clean exits", "You", [], "one <code>EXITS</code> message per reason: not_code_bug, needs_info, low_confidence, rejected, could_not_fix, push_refused, budget, pr_closed, label_removed, duplicate, code_moved, stale_gate, rca_only. The exit node comments, adds <code>adlc-exit</code>, removes <code>adlc-picked</code>, closes the run, sets outcome; <code>BudgetExceeded</code> anywhere → budget.", "each reason has a test"],
+      ["8.5", "CI status on the draft PR", "Claude", ["review"], "after <code>open_pr</code>, poll the PR's GitHub checks; post the result on the Jira ticket and on the PR. Red CI is reported for the human at Gate 2, never retried by the agent in the pilot. Appium end-to-end tests run here, in CI, not in the box.", "recorded green and red check runs each produce exactly one comment"],
+    ]},
+    { title: "Phase 9 · Real models, memory, tracing, retention", steps: [
+      ["9.1", "Anthropic adapter", "You", ["learn 08", "needs OK"], "<code>llm/anthropic.py</code> behind the same LLM Protocol: Haiku for triage, Sonnet for RCA and fix; JSON output parsed into <code>RootCause</code>; prompt caching with the 5.6 breakpoints; token counts from the response <code>usage</code>, never estimated. Retries (review): 429, 529 and timeouts back off up to 3 times; a failed call is not charged, a successful retry is; the same helper serves Jira, GitHub and Sentry. If Trinet requires AWS Bedrock or Vertex (11.0), add that adapter behind the same Protocol. Tests use saved samples; one live run only after you say yes (paid).", "sample-based tests green; one live sandbox run within the caps"],
+      ["9.2", "Langfuse tracing", "Claude", ["docker", "review"], "self-hosted Langfuse v3 as its own compose project (<code>infra/langfuse/</code>): web, worker, its own Postgres database, ClickHouse (traces), Redis or Valkey (queue), MinIO (raw events). Never share the <code>adlc</code> database. One span per stage with tokens and USD; redacted text only; traces kept 30 days. ClickHouse wants about 2 CPU and 8 GB, so check the VM size.", "a run shows up with per-stage cost; <code>docker compose down</code> on Langfuse does not touch the <code>adlc</code> database"],
+      ["9.3", "Long-term memory (L4)", "Both", ["docker", "review"], "LangGraph PostgresStore, namespace (org, service). Pilot: <code>store.search((org, service), filter={error_signature}, limit=3)</code>, newest first, so no embedding vendor is needed. The PostgresStore pgvector index comes later and needs OK (Anthropic has no embedding model, so it means a new vendor or a local model). Written only after a Gate 2 merge: redacted RCA + fix summary, plus service notes (runbooks, owners, quirks). Seed service notes for both demo services by hand before the first run. At RCA time, the top 3 similar past RCAs join the evidence pack. A human can delete any entry. Rejected RCAs never become memory; they go to the eval set (9.6).", "a merged run writes one entry; the next bug with the same signature gets it in its pack; a rejected or closed run writes nothing"],
+      ["9.4", "Retention and cleanup", "Claude", [], "a daily job: checkpoints pruned 30 days after a run ends; artifacts kept 90 days (redacted only); Langfuse traces 30 days; sweep any orphan sandbox container or volume (label <code>adlc-run</code>); memory entries kept.", "tests with a fake clock delete exactly what is past its window"],
+      ["9.5", "Health checks and alerts", "Claude", ["review"], "a <code>/health</code> endpoint and a check every 5 min: runner alive, no run stuck in one node past its cap, day cap hit, orphan containers or volumes. Alerts go to one channel from config (email or a Teams webhook).", "kill the runner: one alert within 5 min; a stuck fake run raises one alert, not one per check"],
+      ["9.6", "Golden eval set", "Both", ["needs OK", "review"], "<code>evals/</code>: about 10 past bugs per repo with a known root cause (the merged human fix). Each case = ticket text, error-source snapshot, <code>base_sha</code>, expected files and cause. <code>adlc eval</code> runs RCA in <code>rca_only</code> mode on every case and scores right files, right cause (you label it), cost and steps. Run it before every prompt, module or model change; rejected pilot RCAs become new cases. Paid: about $12 for 20 cases.", "a scored report per repo in <code>docs/evals/</code>; a prompt change shows its score difference"],
+    ]},
+    { title: "Phase 10 · Dashboard (optional)", steps: [
+      ["10.1", "v2 API for the dashboard", "Claude", ["optional"], "<code>src/adlc/api/</code> (FastAPI) implementing the routes the UI calls under <code>/api/v1</code>: <code>/me</code>, <code>/work-items</code>, <code>/work-items/{id}</code>, <code>/work-items/{id}/runs</code>, <code>/approvals</code>, <code>/sync/jira</code>, <code>/agents</code>, <code>/setup/*</code>. It calls the same functions as the CLI and the Jira gate.", "contract test against <code>apps/admin/src/test/fixtures/live-contract.json</code> green"],
+      ["10.2", "Run the dashboard", "Both", ["optional"], "<code>cd apps/admin &amp;&amp; npm install &amp;&amp; npx next dev -p 3001</code> (Langfuse has port 3000; mock mode needs no backend); <code>NEXT_PUBLIC_API_MODE=live</code> to use the v2 API. Approving in the UI = approving on Jira = <code>adlc approve</code>.", "approve a run from the UI and see it continue"],
+    ]},
+    { title: "Phase 11 · Prove it end to end", steps: [
+      ["11.0", "Security and compliance sign-off", "You", ["needs OK", "review"], "before any real Trinet data reaches a model: a one-page data flow (what leaves, how it is redacted, where it is stored, for how long), the model vendor's data terms (zero retention), whether Trinet requires AWS Bedrock or Vertex instead of the direct API, and read-only scopes for Sentry, Elasticsearch, Jira and GitHub. Record it in <code>docs/decisions/0003-data-flow.md</code>.", "a written yes from Trinet security and your lead"],
+      ["11.1", "End-to-end tests", "Both", ["docker"], "happy path (2 attempts, PR files, ticket Done, spend under $2); every exit (infra ticket, needs info, low confidence, rejected RCA, 3 failed attempts, guard violation, push refused, PR closed, label removed by a human, concurrency cap, day cap, duplicate, code moved, stale gate, native crash handed back, minified Sentry frames); approval by a non-approver ignored; restart mid-fix; no PII to the model; the fix prompt never has the ticket text.", "all green inside the Docker test runner"],
+      ["11.2", "README and demo rehearsal", "Both", ["review"], "<code>v2/README.md</code> with the exact commands. Pick 2–3 real past bugs, at least one in the mobile app (Sentry) and one in the assistant, and rehearse each end to end on your sandbox Jira + sandbox repos; keep one backup ticket per repo. If Sentry evidence is not ready, show the mobile bug as RCA-only and the full fix on the assistant. Explain each printed line out loud.", "two clean rehearsals in a row; 3 v1 vs v2 differences in the learning log"],
+      ["11.3", "Shadow pilot", "You", ["needs OK"], "one Trinet VM with Docker + Postgres + Langfuse; service-account Jira PAT and fine-grained GitHub token: RCA comments only, no PRs, for 2 weeks. Measure RCA accuracy and real cost against the $1.50-a-bug estimate.", "pilot report in <code>docs/</code>"],
+    ]},
+  ];
+
+  const KEY = "adlc-v2-checklist";
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function save(state) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private window: ticks just won't persist */ }
+  }
+
+  const state = load();
+  // Finished and verified steps, recorded in the file so every browser shows them.
+  const DONE = ["0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "2.3", "2.4", "2.5", "2.6", "3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "4.1", "4.2", "4.3", "4.4", "4.5", "4.6", "4.7", "5.1", "5.2", "5.3", "5.4", "5.5", "5.6", "5.7", "6.1", "6.2", "6.3", "6.4", "6.5", "7.1", "7.2", "7.3", "7.4", "7.5", "7.6", "7.7", "7.8", "7.9", "7.10", "7.11", "8.1", "8.2", "8.3", "8.4", "8.5", "9.3", "9.4", "9.5", "10.1", "10.2", "11.1"];
+  DONE.forEach((id) => { state[id] = true; });
+  const root = document.getElementById("phases");
+  const OWNER_TAG = { You: "tag you", Claude: "tag", Both: "tag plain" };
+
+  PHASES.forEach((phase, pi) => {
+    const head = document.createElement("div");
+    head.className = "phase-head";
+    head.innerHTML = `<h2>${phase.title}</h2><span class="phase-count" id="count-${pi}"></span>`;
+    root.appendChild(head);
+
+    phase.steps.forEach(([id, title, owner, tags, build, done]) => {
+      const card = document.createElement("div");
+      card.className = "step";
+      card.dataset.phase = pi;
+      const tagHtml = [`<span class="${OWNER_TAG[owner]}">${owner === "You" ? "You write the core" : owner === "Claude" ? "Claude writes it" : "Claude + you"}</span>`]
+        .concat(tags.map(t => `<span class="tag ${t === "needs OK" || t === "decision" ? "you" : t === "optional" ? "plain" : t === "architect" || t === "review" ? "arch" : ""}">${t}</span>`))
+        .join("");
+      card.innerHTML = `
+        <input type="checkbox" aria-label="Step ${id} done">
+        <div>
+          <h3><span class="id">${id}</span>${title}</h3>
+          <div class="meta">${tagHtml}</div>
+          <dl><dt>Build</dt><dd>${build}</dd><dt>Done when</dt><dd>${done}</dd></dl>
+        </div>`;
+      const box = card.querySelector("input");
+      box.checked = !!state[id];
+      box.disabled = DONE.includes(id);
+      card.classList.toggle("is-done", box.checked);
+      box.addEventListener("change", () => {
+        state[id] = box.checked;
+        if (!box.checked) delete state[id];
+        card.classList.toggle("is-done", box.checked);
+        save(state);
+        update();
+      });
+      root.appendChild(card);
+    });
+  });
+
+  function update() {
+    let total = 0, done = 0;
+    PHASES.forEach((phase, pi) => {
+      const n = phase.steps.length;
+      const d = phase.steps.filter(s => state[s[0]]).length;
+      total += n; done += d;
+      document.getElementById(`count-${pi}`).textContent = `${d} of ${n}`;
+    });
+    document.getElementById("progress-text").textContent = `${done} of ${total} steps done`;
+    document.getElementById("progress-bar").style.width = total ? `${(done / total) * 100}%` : "0";
+  }
+
+  const hide = document.getElementById("hide-done");
+  try { hide.checked = localStorage.getItem(KEY + "-hide") === "1"; } catch (e) {}
+  document.body.classList.toggle("hide-done", hide.checked);
+  hide.addEventListener("change", () => {
+    document.body.classList.toggle("hide-done", hide.checked);
+    try { localStorage.setItem(KEY + "-hide", hide.checked ? "1" : "0"); } catch (e) {}
+  });
+
+  update();
+</script>
+</body>
+</html>

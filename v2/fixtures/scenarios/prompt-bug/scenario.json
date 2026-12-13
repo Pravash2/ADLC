@@ -1,0 +1,14 @@
+{
+  "_fixture": "An assistant answer-quality bug. Fake data.",
+  "tickets": [
+    {
+      "key": "SCRUM-203",
+      "summary": "Assistant gives an outdated answer about overtime rules",
+      "description": "The assistant quotes last year's overtime threshold. The retrieved document is current, but the answer ignores it.",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "status": "ready-for-agent"
+    }
+  ]
+}

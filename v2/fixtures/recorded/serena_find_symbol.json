@@ -1,0 +1,4 @@
+[
+  {"name_path": "check_coverage", "kind": "Function", "relative_path": "legal_demo/coverage.py",
+   "body_location": {"start_line": 10, "end_line": 12}}
+]

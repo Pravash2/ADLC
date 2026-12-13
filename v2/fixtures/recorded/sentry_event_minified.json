@@ -1,0 +1,67 @@
+{
+  "eventID": "e1",
+  "title": "KeyError: 'q-42' in answer lookup",
+  "platform": "javascript",
+  "dateCreated": "2026-12-08T09:58:00Z",
+  "release": {
+    "version": "com.trinet.app@1.4.2+45",
+    "dateReleased": "2026-12-01T00:00:00Z"
+  },
+  "tags": [
+    {
+      "key": "os",
+      "value": "Android 14"
+    },
+    {
+      "key": "device",
+      "value": "Pixel 8"
+    },
+    {
+      "key": "user",
+      "value": "id:77"
+    }
+  ],
+  "user": {
+    "id": "77",
+    "email": "priya.sharma@example.com",
+    "ip_address": "203.0.113.7"
+  },
+  "contexts": {
+    "device": {
+      "model": "Pixel 8"
+    }
+  },
+  "entries": [
+    {
+      "type": "exception",
+      "data": {
+        "values": [
+          {
+            "type": "TypeError",
+            "value": "x is not a function",
+            "stacktrace": {
+              "frames": [
+                {
+                  "filename": "app:///index.android.bundle",
+                  "absPath": "app:///index.android.bundle",
+                  "lineNo": 1,
+                  "colNo": 23456,
+                  "function": "?",
+                  "inApp": true
+                },
+                {
+                  "filename": "app:///index.android.bundle",
+                  "absPath": "app:///index.android.bundle",
+                  "lineNo": 1,
+                  "colNo": 23456,
+                  "function": "?",
+                  "inApp": true
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

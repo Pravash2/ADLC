@@ -1,0 +1,17 @@
+{
+  "responses": [
+    {
+      "json": {
+        "bug_class": "code",
+        "service": "mobile-app",
+        "can_handle": true,
+        "native_crash": true,
+        "reason": "The crash is in Swift frames, not in the JavaScript code."
+      },
+      "usage": {
+        "input": 820,
+        "output": 70
+      }
+    }
+  ]
+}

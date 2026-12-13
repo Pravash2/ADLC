@@ -1,0 +1,25 @@
+{
+  "logs": [
+    {
+      "ts": "2026-12-08T06:12:00+00:00",
+      "level": "ERROR",
+      "message": "unrelated failure earlier in the day"
+    },
+    {
+      "ts": "2026-12-08T09:50:00+00:00",
+      "level": "WARN",
+      "message": "cache miss for user 17"
+    },
+    {
+      "ts": "2026-12-08T09:51:00+00:00",
+      "level": "WARN",
+      "message": "cache miss for user 902"
+    },
+    {
+      "ts": "2026-12-08T09:58:01+00:00",
+      "level": "ERROR",
+      "message": "lookup failed for q-42, user priya.sharma@example.com",
+      "trace_id": "t-9"
+    }
+  ]
+}

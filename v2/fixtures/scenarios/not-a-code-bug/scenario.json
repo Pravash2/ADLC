@@ -1,0 +1,14 @@
+{
+  "_fixture": "A support question, not a defect. Fake data.",
+  "tickets": [
+    {
+      "key": "SCRUM-201",
+      "summary": "Customer asks why their refund has not arrived",
+      "description": "A customer (jordan.lee@example.com) wrote in about a refund from March. Nothing is crashing. Please check with finance.",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "status": "ready-for-agent"
+    }
+  ]
+}

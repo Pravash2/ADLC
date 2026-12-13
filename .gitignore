@@ -1,0 +1,37 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.env
+node_modules/
+.next/
+
+# demo state (SQLite files)
+.adlc-demo/
+
+# harness mock runs (jira.json, events, checkpoints, draft PRs)
+.adlc-harness/
+
+# downloaded tools (scripts/install_gitleaks.sh)
+.tools/
+
+# local pull requests (step 8.1)
+v2/prs/
+
+# the offline demo (v2/scripts/demo.py)
+v2/.demo/
+
+# env files other than the examples
+.env.*
+!.env.example
+
+# macOS and logs
+.DS_Store
+*.log
+
+# other apps' repos, fixes and run history (SafarNama, PocketCounsel): keep local
+v2/.safarnama/
+v2/fixtures/scenarios/safarnama/
+v2/scripts/safarnama_fixes/
+v2/scripts/safarnama_recorded.py

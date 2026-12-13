@@ -1,0 +1,78 @@
+{
+  "took": 4,
+  "timed_out": false,
+  "hits": {
+    "total": {
+      "value": 7,
+      "relation": "eq"
+    },
+    "hits": [
+      {
+        "_index": "trinet-assistant-logs-2026.12.08",
+        "_id": "x",
+        "_source": {
+          "@timestamp": "2026-12-08T09:50:00.000Z",
+          "message": "cache miss for user 17",
+          "log": {
+            "level": "WARN"
+          }
+        }
+      },
+      {
+        "_index": "trinet-assistant-logs-2026.12.08",
+        "_id": "x",
+        "_source": {
+          "@timestamp": "2026-12-08T09:51:00.000Z",
+          "message": "cache miss for user 902",
+          "log.level": "WARN"
+        }
+      },
+      {
+        "_index": "trinet-assistant-logs-2026.12.08",
+        "_id": "x",
+        "_source": {
+          "@timestamp": "2026-12-08T09:58:01.000Z",
+          "message": "lookup failed for q-42, user priya.sharma@example.com",
+          "log": {
+            "level": "ERROR"
+          },
+          "trace": {
+            "id": "t-9"
+          },
+          "conversation": {
+            "user_text": "my SSN is 123-45-6789",
+            "answer": "..."
+          }
+        }
+      },
+      {
+        "_index": "trinet-assistant-logs-2026.12.08",
+        "_id": "x",
+        "_source": {
+          "@timestamp": "2026-12-08T09:58:02.000Z",
+          "log.level": "ERROR"
+        }
+      },
+      {
+        "_index": "trinet-assistant-logs-2026.12.08",
+        "_id": "x",
+        "_source": {
+          "@timestamp": "2026-12-08T09:58:03.000Z",
+          "message": null
+        }
+      },
+      {
+        "_index": "trinet-assistant-logs-2026.12.08",
+        "_id": "x",
+        "_source": {
+          "@timestamp": "2026-12-08T06:12:00.000Z",
+          "message": "unrelated failure earlier in the day",
+          "log.level": "ERROR"
+        }
+      },
+      {
+        "_id": "nosource"
+      }
+    ]
+  }
+}

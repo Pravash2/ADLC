@@ -1,0 +1,10 @@
+# Ignore everything, then allow only what the images need. Keeps .env out.
+*
+!pyproject.toml
+!uv.lock
+!.python-version
+!src
+!tests
+!config
+**/__pycache__
+**/.env*

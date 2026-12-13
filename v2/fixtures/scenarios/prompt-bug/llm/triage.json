@@ -1,0 +1,17 @@
+{
+  "responses": [
+    {
+      "json": {
+        "bug_class": "code",
+        "service": "trinet-assistant",
+        "can_handle": true,
+        "prompt_bug": true,
+        "reason": "The answer ignores the retrieved document, which points at the prompt."
+      },
+      "usage": {
+        "input": 760,
+        "output": 65
+      }
+    }
+  ]
+}

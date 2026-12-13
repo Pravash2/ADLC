@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADLC v2 Demo Cut (local mode)</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --text: #1d1d1b; --muted: #6b6962; --line: #e4e1da;
+    --accent: #2f5bd3; --accent-soft: #e9eefc; --done: #2e7d4f; --done-soft: #e6f3eb;
+    --warn: #a4521a; --warn-soft: #fbeee3; --code-bg: #f3f1ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161614; --surface: #1f1f1c; --text: #ecebe6; --muted: #a09d95; --line: #34332f;
+      --accent: #8aa6ff; --accent-soft: #232b44; --done: #6fcf97; --done-soft: #1c2e23;
+      --warn: #f0a46a; --warn-soft: #3a2a1d; --code-bg: #2a2925;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161614; --surface: #1f1f1c; --text: #ecebe6; --muted: #a09d95; --line: #34332f;
+    --accent: #8aa6ff; --accent-soft: #232b44; --done: #6fcf97; --done-soft: #1c2e23;
+    --warn: #f0a46a; --warn-soft: #3a2a1d; --code-bg: #2a2925;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 20px; margin: 40px 0 8px; }
+  h3 { font-size: 16px; margin: 0; }
+  p { margin: 8px 0; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { background: var(--code-bg); padding: 14px; border-radius: 8px; overflow-x: auto; line-height: 1.45; margin: 8px 0; }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+  .box ul, .box ol { margin: 6px 0; padding-left: 20px; }
+  .progress { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: var(--done); transition: width .25s; }
+  .progress-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+  .progress-row label { color: var(--muted); font-size: 14px; cursor: pointer; }
+  .phase-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .phase-count { color: var(--muted); font-size: 14px; }
+  .step { display: grid; grid-template-columns: 26px 1fr; gap: 10px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+  .step.is-done { background: var(--done-soft); border-color: transparent; }
+  .step.is-done h3 { text-decoration: line-through; text-decoration-color: var(--muted); }
+  .step input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--done); cursor: pointer; }
+  .step .id { color: var(--muted); font-weight: 600; margin-right: 6px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+  .tag { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .tag.you { background: var(--warn-soft); color: var(--warn); }
+  .tag.ok { background: var(--done-soft); color: var(--done); }
+  .tag.plain { background: var(--code-bg); color: var(--muted); }
+  .tag.arch { background: transparent; color: var(--accent); border: 1px dashed var(--accent); }
+  .step dl { margin: 6px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 10px; }
+  .step dt { color: var(--muted); font-size: 13px; }
+  .step dd { margin: 0; min-width: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .table-wrap { overflow-x: auto; }
+  .hide-done .step.is-done { display: none; }
+  @media (max-width: 560px) {
+    .step dl { grid-template-columns: 1fr; }
+    .step dt { margin-top: 4px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>ADLC v2 demo cut: local mode on one Mac</h1>
+  <p class="sub">The smallest build that shows the whole harness live in 2 to 3 weeks, with no Jira token and no GitHub access: Bedrock for Claude, real Sentry and Elasticsearch, your local git clones, Docker, Langfuse and memory. Diagrams: <code>docs/harness/demo-diagrams.pdf</code>. Full plan: <code>v2/index.html</code>. Ticks here are separate from the main checklist and saved in this browser only.</p>
+
+  <div class="progress" id="progress">
+    <div class="progress-row">
+      <strong id="progress-text">0 of 0 steps done</strong>
+      <label><input type="checkbox" id="hide-done"> Hide done steps</label>
+    </div>
+    <div class="bar"><div id="progress-bar"></div></div>
+  </div>
+
+  <h2>What is real and what is local</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Piece</th><th>In the demo</th><th>Later, with tokens</th></tr></thead>
+    <tbody>
+      <tr><td>Claude</td><td>Sonnet + Haiku through your Bedrock account (AWS SSO profile or a short-term Bedrock API key)</td><td>same</td></tr>
+      <tr><td>Evidence</td><td>Sentry API (mobile app), Elasticsearch (assistant), <code>git log</code>/<code>blame</code> on your local clones; read-only keys in <code>.env</code></td><td>same</td></tr>
+      <tr><td>Jira</td><td>you export the ticket (XML) and <code>adlc import</code> it; the RCA and exits are written to <code>out/&lt;KEY&gt;/jira-comment.md</code> and you paste them</td><td>Jira DC REST adapter with a service-account token (main 3.4)</td></tr>
+      <tr><td>GitHub</td><td>branch in a worktree of your local clone + <code>prs/&lt;KEY&gt;.md</code> and <code>.patch</code>; you push it yourself if you want</td><td>GitHub adapter with a fine-grained token (main 8.2)</td></tr>
+      <tr><td>Gates</td><td><code>adlc approve</code> / <code>reject</code> / <code>merge</code>, or the dashboard</td><td>labels on Jira, merge on GitHub (main 6.2, 8.3)</td></tr>
+      <tr><td>State, cost, memory</td><td>Postgres + Langfuse in local Docker; memory written on <code>adlc merge</code></td><td>same, on a Trinet VM</td></tr>
+      <tr><td>Fix sandbox</td><td>Docker box with <code>--network none</code> (design A)</td><td>same</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Rules for the demo</h2>
+  <div class="box">
+    <ul>
+      <li>No Jira cookies and no personal tokens inside the tool. A human moves results to Jira and GitHub.</li>
+      <li>The tool never pushes, merges or writes to Jira. <code>adlc merge</code> only records the decision locally.</li>
+      <li>Redacted text only in every model call, tool results included. Real Trinet data goes to Bedrock only after the data OK in step D0.1.</li>
+      <li>Keys live in the AWS profile and <code>v2/.env</code>. Never open them on screen; close terminals that print environment variables.</li>
+      <li>Same caps as the main plan: RCA $0.60, fix $1.40, run $2.05, day $25.</li>
+      <li>Your working copy is never touched: every run works in its own git worktree.</li>
+    </ul>
+    <p>Tags: <span class="tag ok">main 2.3</span> = build it exactly as that step in <code>index.html</code> (tick both). <span class="tag arch">new in demo</span> = only in this demo cut. <span class="tag you">needs OK</span> = ask first.</p>
+  </div>
+
+  <h2>25-minute demo script</h2>
+  <div class="box">
+    <ol>
+      <li><strong>2 min.</strong> The problem, and ADLC in one sentence: agents do the work, people own the two gates.</li>
+      <li><strong>3 min.</strong> Show the exported Jira ticket, then <code>adlc import</code> and <code>adlc run MOB-468</code> (bug B).</li>
+      <li><strong>5 min.</strong> Triage, the Sentry stack, the evidence pack. The RCA cites past fix MOB-412 (bug A). Open Langfuse: cost per stage.</li>
+      <li><strong>2 min.</strong> Gate 1: read the RCA out loud, then <code>adlc approve MOB-468</code>.</li>
+      <li><strong>6 min.</strong> Fix in Docker: failing test first, the attempt, the guards. Talk while it runs.</li>
+      <li><strong>3 min.</strong> Local PR: <code>git diff</code> and <code>prs/MOB-468.md</code> with total cost. <code>adlc merge</code> writes the memory row.</li>
+      <li><strong>3 min.</strong> Assistant (Python) bug: a prepared run with <code>adlc status</code>, or RCA live if time allows.</li>
+      <li><strong>1 min.</strong> The ask: a Jira DC service-account token and one GitHub repo token. Colleague pilot numbers in 2 to 3 weeks.</li>
+    </ol>
+    <p><strong>If something fails:</strong> Bedrock slow → backup recording. Early exit → explain the safe exit, run the backup ticket. Docker trouble → local box (no isolation, say so). Langfuse down → <code>adlc status</code>. Out of time → stop after Gate 1.</p>
+  </div>
+
+  <div id="phases"></div>
+
+  <h2>Main steps left out of the demo</h2>
+  <div class="box">
+    <ul>
+      <li><strong>Jira and GitHub adapters:</strong> 3.2 JiraGuard, 3.3 poller, 3.4 Jira DC, 3.5 restart recovery of the poller, 3.6 webhook, 6.2 approve on Jira, 8.2 GitHub, 8.3 merge on GitHub, 8.5 CI status. They come back when the tokens arrive.</li>
+      <li><strong>Not needed for design A:</strong> 7.5 egress proxy.</li>
+      <li><strong>After the pitch:</strong> 5.7 bug-class modules, 6.3 notify and timeouts, 6.4 revise, 9.4 retention job, 9.5 alerts, 9.6 golden eval set, 11.0 full sign-off (the demo needs only D0.1), 11.3 shadow pilot.</li>
+    </ul>
+  </div>
+</main>
+
+<script>
+  // Each step: [id, title, owner, tags, build, doneWhen]. owner: "Claude", "You" or "Both".
+  const PHASES = [
+    { title: "D0 · Access and prep (week 1)", steps: [
+      ["D0.1", "Data OK for Bedrock", "You", ["needs OK", "new in demo"], "Find out who owns the Bedrock AWS account (Coforge or Trinet). Get a written yes from your lead, and from Trinet if the account is Coforge's, for sending redacted Sentry and log data to it. Record it in <code>docs/decisions/0003-data-flow.md</code>. No yes → demo on the chosen bugs recreated in a copy of the code.", "the yes (or the fallback) is written down"],
+      ["D0.2", "Bedrock access", "You", ["new in demo"], "AWS SSO profile <code>adlc-demo</code> (or a short-term Bedrock API key on demo day; never a long-lived key on the client Mac). IAM allows invoke only on the Sonnet and Haiku model or inference-profile IDs. Write down the exact IDs, the region and the Bedrock prices; check whether model invocation logging is on and where it stores prompts.", "a 5-line SDK script gets a reply from both models with the profile"],
+      ["D0.3", "Sentry and Elasticsearch keys", "You", ["new in demo"], "Sentry token with <code>event:read</code> and <code>project:read</code> only; Elasticsearch key with read on the assistant index only. Both in <code>v2/.env</code> (gitignored), names in <code>.env.example</code>.", "one call each returns data; <code>git check-ignore v2/.env</code> matches"],
+      ["D0.4", "Pick the demo bugs", "You", ["new in demo"], "Mobile bug A and bug B that touch the same file or component (for example <code>Header.tsx</code>); one assistant (Python) bug; one backup per repo. All already fixed by people, so you know the right answer. Note Sentry issue ids, release tags and base commits in <code>docs/brief.md</code>.", "the list is in the brief and each Sentry event has symbolicated frames"],
+      ["D0.5", "Client Mac check", "Both", ["new in demo", "docker"], "Docker Desktop installed and allowed, 8 GB+ RAM for Docker, Python 3.12 + uv, both repos cloned. Pull every image in advance (Postgres, the Langfuse stack, both sandbox images), because a client network may block Docker Hub.", "both compose projects start healthy on that Mac using only local images"],
+    ]},
+    { title: "D1 · Core engine, same as the main plan (week 1)", steps: [
+      ["D1.1", "Foundation", "Both", ["main 0.1–0.8"], "Python project, lint/types/tests, Docker test runner, Postgres in Docker, one typed config, secrets setup, brief (0.0), service catalog (0.7) with <code>repo_path</code> for both local clones, run mode (0.8).<br><strong>Progress:</strong> ✅ 0.1 · ✅ 0.2 · ✅ 0.3 · ✅ 0.4 Postgres · ✅ 0.5 config · ✅ 0.6 secrets · ✅ 0.7 catalog · ⬜ 0.8 run mode · ⬜ 0.0 brief", "every main 0.x check is green"],
+      ["D1.2", "Data", "Both", ["main 1.1–1.4"], "Domain models (add the <code>lesson</code> field to RootCause), tables with the new artifact kinds, Alembic, repositories.", "every main 1.x check is green<br><strong>Progress:</strong> ✅ 1.1 models · ✅ 1.2 tables · ✅ 1.3 migration · ✅ 1.4 repositories"],
+      ["D1.3", "Engine skeleton", "Both", ["main 2.1–2.6"], "LLM port + mock, cost and deadlines, graph with both gates, Postgres checkpointer, CLI, idempotent side effects.", "every main 2.x check is green"],
+    ]},
+    { title: "D2 · Local mode, replaces Jira and GitHub for now (week 2)", steps: [
+      ["D2.1", "File tracker", "Both", ["main 3.1"], "The Tracker port with the file adapter; in local mode it is the only tracker.", "main 3.1 check is green"],
+      ["D2.2", "Ticket import", "You", ["new in demo"], "<code>adlc import &lt;file&gt;</code> reads a Jira XML export (or a small JSON you write by hand): key, summary, description, priority, labels, Sentry link. Redacts on import; creates the work item. Never calls Jira.", "a real exported ticket imports; no email or phone is left in the stored description; a bad or unknown file fails with a clear error and saves nothing"],
+      ["D2.3", "Local repo worktrees", "You", ["new in demo"], "The catalog's <code>repo_path</code> is the history source (no mirror needed). Every run makes <code>git worktree add ~/.adlc/worktrees/&lt;KEY&gt;</code> at the release tag (evidence) or the target head (fix), and removes it in <code>finally</code>.", "after a full run, <code>git status</code> in your clone is unchanged and the worktree is gone"],
+      ["D2.4", "Jira comment drafts", "Claude", ["new in demo"], "Every Jira write in the graph (RCA, exits, labels) goes to <code>out/&lt;KEY&gt;/jira-comment.md</code> through the same effects function (main 2.6), with a header saying what to paste and which label to set.", "each exit reason writes exactly one draft; a resumed run does not write it twice"],
+      ["D2.5", "Local PR", "You", ["main 8.1", "new in demo"], "As main 8.1, plus a commit on branch <code>adlc/&lt;KEY&gt;-&lt;words&gt;</code> inside the worktree's repo. Never pushes. <code>prs/&lt;KEY&gt;.md</code> ends with the exact <code>git push</code> command for the human.", "the branch exists in your clone; no network call to GitHub happens"],
+      ["D2.6", "Bedrock adapter", "You", ["main 9.1", "needs OK"], "As main 9.1, using the Anthropic SDK's Bedrock client with <code>AWS_PROFILE</code>; model IDs, region and prices from config; explicit cache breakpoints (Bedrock caches Claude only when asked); retries with backoff.", "a live run shows cache-read tokens from the second step on, and the charged cost matches Bedrock prices"],
+    ]},
+    { title: "D3 · Evidence and root cause (week 2)", steps: [
+      ["D3.1", "Redact and triage", "You", ["main 4.1–4.2"], "Full PII and secret redaction on the evidence and every tool result; triage on Haiku with the hand-back rules.", "main 4.1 and 4.2 checks are green"],
+      ["D3.2", "Evidence pack, Sentry, Elasticsearch", "Both", ["main 4.3–4.7"], "Evidence pinned to <code>base_sha</code> from the local clone; Sentry for the app, Elasticsearch for the assistant; events and artifacts; duplicate check. Skip the mirror cache: the local clone has full history.", "main 4.3 to 4.7 checks are green with recorded responses; one live pull per source works"],
+      ["D3.3", "Root cause agent", "You", ["main 5.1–5.6"], "Loop, read-only tools (ripgrep, Serena), grounding, RCA node, context layout and caching.", "main 5.x checks are green; the bug A RCA matches the human fix"],
+    ]},
+    { title: "D4 · Gates and fix in Docker (week 2)", steps: [
+      ["D4.1", "Gate 1 from the CLI", "You", ["main 6.1"], "<code>adlc approve</code> / <code>reject</code> with the approver name.", "main 6.1 check is green"],
+      ["D4.2", "Drift check", "You", ["main 6.5"], "Release tag vs the local clone's target head for <code>files_to_change</code>.", "main 6.5 check is green"],
+      ["D4.3", "Sandbox (design A) and images", "Both", ["main 7.1–7.4", "docker"], "Decision record for design A, local box, both sandbox images, Docker box with <code>--network none</code>.", "main 7.1 to 7.4 checks are green on the client Mac"],
+      ["D4.4", "Fix tools and agent", "You", ["main 7.6–7.7"], "Jest, tsc, ESLint for the app; pytest and ruff for the assistant; failing test first.", "main 7.6 and 7.7 checks are green"],
+      ["D4.5", "Guards and validate", "You", ["main 7.8–7.11"], "Diff guard, gitleaks, validate and retry, baseline and fail-to-pass.", "main 7.8 to 7.11 checks are green"],
+      ["D4.6", "Gate 2 and clean exits", "You", ["main 8.4", "new in demo"], "<code>adlc merge</code> records Gate 2 locally (the offline path of main 8.3); <code>adlc close</code> ends it with no memory; every exit writes its comment draft and closes the run.", "main 8.4 check is green; <code>adlc merge</code> ends the run as Done; <code>adlc close</code> ends it as pr_closed and writes no memory"],
+    ]},
+    { title: "D5 · Langfuse and memory, the parts people remember (week 3)", steps: [
+      ["D5.1", "Langfuse in local Docker", "Claude", ["main 9.2", "docker"], "As main 9.2: its own compose project (<code>infra/langfuse/</code>), one span per stage with tokens and USD, redacted text only, traces kept 30 days. Pull the images in advance. Langfuse owns port 3000, so the dashboard moves to 3001. <code>adlc status</code> shows the same per-stage cost from the events table, as the fallback when Langfuse is down.", "a demo run shows per-stage cost at <code>localhost:3000</code> and the same totals in <code>adlc status</code>; no PII in any trace you open"],
+      ["D5.2", "Memory write on merge", "Both", ["main 9.3", "new in demo"], "On <code>adlc merge</code>, one PostgresStore row in <code>(org, service)</code>: ticket, files, symbols, error signature, bug class, root cause, fix summary, test added, lesson. Nothing on reject or close.", "a merged run writes one row; a rejected run writes none"],
+      ["D5.3", "Memory match at RCA", "You", ["new in demo"], "Rank past fixes: same error signature, then same file or symbol in the new stack, then same bug class; newest first; top 3 into the evidence pack as hints. No embeddings. The RCA comment names any past fix it used. Memory is only a hint: grounding still checks every claim against today's code. The fix agent sees a past fix only if the approved RCA cites it.", "bug B finds bug A by file; an unrelated bug finds nothing; a fix prompt for an RCA that cites no past fix contains no memory text"],
+      ["D5.4", "Memory commands", "Claude", ["new in demo"], "<code>adlc memory list | show &lt;KEY&gt; | delete &lt;KEY&gt;</code>, scoped by service.", "delete removes the row and the next search no longer returns it"],
+      ["D5.5", "Seed bug A", "You", ["new in demo"], "Run bug A end to end before the demo: import, RCA, approve, fix, local PR, merge.", "<code>adlc memory list</code> shows MOB-412 with its lesson"],
+    ]},
+    { title: "D6 · Dashboard (optional)", steps: [
+      ["D6.1", "Dashboard on the v2 API", "Both", ["main 10.1–10.2", "optional"], "Only if time allows: approving in the UI = <code>adlc approve</code>. Run it on port 3001 (<code>npx next dev -p 3001</code>), since Langfuse has 3000.", "approve a run from the UI and see it continue"],
+    ]},
+    { title: "D7 · Rehearse and hand over (week 3)", steps: [
+      ["D7.0", "<code>adlc doctor</code>", "Claude", ["new in demo"], "One command that checks the Mac before a run: Bedrock answers for both model IDs and prices are set for the region; Sentry and ES keys work and are read-only; both sandbox images exist locally and Docker has enough memory; both repos are clean git clones at a known commit; Postgres and Langfuse are up. Prints each check as OK or what to fix. Never prints a key.", "each failed check has a test with a clear message; it passes on the client Mac"],
+      ["D7.1", "Demo end-to-end tests", "Both", ["main 11.1", "docker"], "A subset of main 11.1: happy path for both repos, needs-info (minified frames), could-not-fix, guard violation, no PII to the model, the fix prompt never has the ticket text, memory hit for bug B.", "all green inside the Docker test runner"],
+      ["D7.2", "Rehearse on the client Mac", "You", ["main 11.2"], "Two full rehearsals in a row with the 25-minute script, on the exact Mac and network of the demo. Start each with <code>adlc doctor</code>.", "two clean runs under 25 minutes; both times the bug B RCA cites MOB-412"],
+      ["D7.3", "Backup recording and pitch notes", "You", ["new in demo"], "Screen recording of one full bug B run and the assistant RCA, with no keys on screen. One page of pitch notes: the problem, the two gates, cost per bug, and the ask (Jira DC service-account token, one GitHub repo token).", "the recording plays offline on the demo Mac; the notes fit on one page"],
+      ["D7.4", "Colleague kit", "Both", ["new in demo"], "README for local mode: install with uv, their own AWS profile and keys, the daily commands, what to paste in Jira, how to push the branch.", "one colleague runs one of their own bugs from the README alone"],
+      ["D7.5", "Usage numbers for the pitch", "Claude", ["new in demo"], "<code>adlc stats --csv</code> from the events table: RCAs run, Gate 1 approvals, fixes kept, cost per bug, minutes from import to RCA. Collected weekly for 2 to 3 weeks.", "a CSV with real colleague runs is ready for the pitch"],
+    ]},
+  ];
+
+  const KEY = "adlc-v2-demo-checklist";
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function save(state) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private window: ticks just won't persist */ }
+  }
+
+  const state = load();
+  // Finished and verified steps, recorded in the file so every browser shows them.
+  const DONE = ["D1.2"];
+  DONE.forEach((id) => { state[id] = true; });
+  const root = document.getElementById("phases");
+  const OWNER_TAG = { You: "tag you", Claude: "tag", Both: "tag plain" };
+
+  PHASES.forEach((phase, pi) => {
+    const head = document.createElement("div");
+    head.className = "phase-head";
+    head.innerHTML = `<h2>${phase.title}</h2><span class="phase-count" id="count-${pi}"></span>`;
+    root.appendChild(head);
+
+    phase.steps.forEach(([id, title, owner, tags, build, done]) => {
+      const card = document.createElement("div");
+      card.className = "step";
+      card.dataset.phase = pi;
+      const tagHtml = [`<span class="${OWNER_TAG[owner]}">${owner === "You" ? "You write the core" : owner === "Claude" ? "Claude writes it" : "Claude + you"}</span>`]
+        .concat(tags.map(t => `<span class="tag ${t === "needs OK" || t === "decision" ? "you" : t === "optional" ? "plain" : t === "architect" || t === "review" || t === "new in demo" ? "arch" : t.startsWith("main ") ? "ok" : ""}">${t}</span>`))
+        .join("");
+      card.innerHTML = `
+        <input type="checkbox" aria-label="Step ${id} done">
+        <div>
+          <h3><span class="id">${id}</span>${title}</h3>
+          <div class="meta">${tagHtml}</div>
+          <dl><dt>Build</dt><dd>${build}</dd><dt>Done when</dt><dd>${done}</dd></dl>
+        </div>`;
+      const box = card.querySelector("input");
+      box.checked = !!state[id];
+      box.disabled = DONE.includes(id);
+      card.classList.toggle("is-done", box.checked);
+      box.addEventListener("change", () => {
+        state[id] = box.checked;
+        if (!box.checked) delete state[id];
+        card.classList.toggle("is-done", box.checked);
+        save(state);
+        update();
+      });
+      root.appendChild(card);
+    });
+  });
+
+  function update() {
+    let total = 0, done = 0;
+    PHASES.forEach((phase, pi) => {
+      const n = phase.steps.length;
+      const d = phase.steps.filter(s => state[s[0]]).length;
+      total += n; done += d;
+      document.getElementById(`count-${pi}`).textContent = `${d} of ${n}`;
+    });
+    document.getElementById("progress-text").textContent = `${done} of ${total} steps done`;
+    document.getElementById("progress-bar").style.width = total ? `${(done / total) * 100}%` : "0";
+  }
+
+  const hide = document.getElementById("hide-done");
+  try { hide.checked = localStorage.getItem(KEY + "-hide") === "1"; } catch (e) {}
+  document.body.classList.toggle("hide-done", hide.checked);
+  hide.addEventListener("change", () => {
+    document.body.classList.toggle("hide-done", hide.checked);
+    try { localStorage.setItem(KEY + "-hide", hide.checked ? "1" : "0"); } catch (e) {}
+  });
+
+  update();
+</script>
+</body>
+</html>

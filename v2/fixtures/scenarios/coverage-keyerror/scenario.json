@@ -1,0 +1,27 @@
+{
+  "_fixture": "Jira tickets for the offline demo. Names, emails and phone numbers are fake.",
+  "tickets": [
+    {
+      "key": "SCRUM-101",
+      "summary": "Answer API returns 500 for some users after release 1.4.2",
+      "description": "Since this morning's 1.4.2 deploy some users get a 500 from /answer. Error ID: DEMO-1. Reported by priya.sharma@example.com, +91 98765 43210.",
+      "labels": ["ready-for-agent"],
+      "status": "ready-for-agent",
+      "error_id": "DEMO-1"
+    },
+    {
+      "key": "SCRUM-102",
+      "summary": "Typo on the pricing page",
+      "description": "The word 'recieve' is misspelled.",
+      "labels": ["ready-for-agent"],
+      "status": "In Progress"
+    },
+    {
+      "key": "SCRUM-103",
+      "summary": "Login button misaligned on small phones",
+      "description": "Seen on a 5 inch screen.",
+      "labels": [],
+      "status": "ready-for-agent"
+    }
+  ]
+}

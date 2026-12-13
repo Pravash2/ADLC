@@ -1,0 +1,16 @@
+{
+  "responses": [
+    {
+      "json": {
+        "bug_class": "code",
+        "service": "mobile-app",
+        "can_handle": true,
+        "reason": "A KeyError in the answer lookup after release 1.4.2."
+      },
+      "usage": {
+        "input": 900,
+        "output": 60
+      }
+    }
+  ]
+}

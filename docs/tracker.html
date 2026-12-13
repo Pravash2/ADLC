@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ADLC Tracker</title>
+    <style>
+      :root {
+        --bg: #fafaf8;
+        --card: #fff;
+        --ink: #1c1c1a;
+        --mute: #6b6b66;
+        --line: #e3e3dd;
+        --accent: #2f6fed;
+        --done: #2e8b57;
+        --sell: #b4561f;
+        --pack: #7a4fd0;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #16161a;
+          --card: #1f1f25;
+          --ink: #ececf1;
+          --mute: #9a9aa6;
+          --line: #33333c;
+          --accent: #6c9bff;
+          --done: #4cc38a;
+          --sell: #f0995a;
+          --pack: #b39aff;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 24px 16px 64px;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 24px;
+      }
+      .sub {
+        color: var(--mute);
+        margin: 0 0 16px;
+      }
+      .today {
+        background: var(--card);
+        border: 1px solid var(--accent);
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin-bottom: 16px;
+      }
+      .today b {
+        color: var(--accent);
+      }
+      .bars {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+      .bar {
+        height: 10px;
+        background: var(--line);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .bar > div {
+        height: 100%;
+        width: 0;
+        transition: width 0.2s;
+      }
+      #fill-build {
+        background: var(--done);
+      }
+      #fill-sell {
+        background: var(--sell);
+      }
+      #fill-pack {
+        background: var(--pack);
+      }
+      .stat {
+        display: flex;
+        justify-content: space-between;
+        color: var(--mute);
+        font-size: 13px;
+        margin-top: 6px;
+      }
+      .filters {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+      button {
+        font: inherit;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        padding: 4px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      button.on {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      details.panel {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin-bottom: 16px;
+      }
+      details.panel summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details.sellp {
+        border-color: var(--sell);
+      }
+      details.sellp summary {
+        color: var(--sell);
+      }
+      details.review {
+        border-color: var(--accent);
+      }
+      details.review summary {
+        color: var(--accent);
+      }
+      details.panel ul {
+        padding: 6px 0 0 18px;
+        list-style: disc;
+        margin: 0;
+      }
+      details.panel li {
+        padding: 2px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px;
+        margin: 10px 0;
+      }
+      .grid label {
+        display: flex;
+        flex-direction: column;
+        font-size: 13px;
+        color: var(--mute);
+        gap: 4px;
+      }
+      .grid input,
+      .grid output {
+        font: inherit;
+        color: var(--ink);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 4px 8px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin-top: 8px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 4px 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        color: var(--mute);
+        font-weight: 500;
+      }
+      .day {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        margin-bottom: 12px;
+      }
+      .day.complete {
+        border-color: var(--done);
+      }
+      .head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        padding: 12px 14px;
+        cursor: pointer;
+      }
+      .head h2 {
+        margin: 0;
+        font-size: 16px;
+      }
+      .head small {
+        color: var(--mute);
+        white-space: nowrap;
+      }
+      .who {
+        font-size: 12px;
+        color: var(--mute);
+      }
+      ul.tasks {
+        list-style: none;
+        margin: 0;
+        padding: 0 14px 12px;
+      }
+      ul.tasks li {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        padding: 5px 0;
+      }
+      ul.tasks label {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        flex: 1;
+        cursor: pointer;
+      }
+      li.done span.t {
+        text-decoration: line-through;
+        color: var(--mute);
+      }
+      input[type="checkbox"] {
+        margin-top: 4px;
+        accent-color: var(--accent);
+      }
+      .tag {
+        font-size: 11px;
+        border-radius: 4px;
+        padding: 0 6px;
+        border: 1px solid var(--line);
+        color: var(--mute);
+        white-space: nowrap;
+        margin-top: 3px;
+      }
+      .tag.you {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .tag.sell {
+        color: var(--sell);
+        border-color: var(--sell);
+      }
+      .tag.pack {
+        color: var(--pack);
+        border-color: var(--pack);
+      }
+      .collapsed ul.tasks {
+        display: none;
+      }
+      .note {
+        color: var(--mute);
+        font-size: 13px;
+        margin-top: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>ADLC build + sell tracker</h1>
+      <p class="sub">
+        About one focused session a day; slip freely. Ticks save in this
+        browser; use Export for a backup.
+      </p>
+
+      <div class="today" id="today"></div>
+
+      <div class="bars">
+        <div>
+          <div class="bar"><div id="fill-build"></div></div>
+          <div class="stat">
+            <span>Build</span><span id="stat-build"></span>
+          </div>
+        </div>
+        <div>
+          <div class="bar"><div id="fill-sell"></div></div>
+          <div class="stat"><span>Sell</span><span id="stat-sell"></span></div>
+        </div>
+        <div>
+          <div class="bar"><div id="fill-pack"></div></div>
+          <div class="stat">
+            <span>Package</span><span id="stat-pack"></span>
+          </div>
+        </div>
+      </div>
+
+      <details class="panel review">
+        <summary>Sunday review: this week's 5 numbers</summary>
+        <div class="grid">
+          <label>Build tasks done<output id="w-build">0</output></label>
+          <label>Sell + package tasks done<output id="w-sell">0</output></label>
+          <label
+            >Discovery calls<input id="w-calls" type="number" min="0"
+          /></label>
+          <label
+            >Demo views / leads<input id="w-leads" type="number" min="0"
+          /></label>
+          <label
+            >Cost per story (USD)<input
+              id="w-cost"
+              type="number"
+              min="0"
+              step="0.01"
+          /></label>
+        </div>
+        <div class="who" id="w-label"></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Week of</th>
+              <th>Build</th>
+              <th>Sell + pkg</th>
+              <th>Calls</th>
+              <th>Leads</th>
+              <th>Cost/story</th>
+            </tr>
+          </thead>
+          <tbody id="w-hist"></tbody>
+        </table>
+      </details>
+
+      <details class="panel sellp">
+        <summary>Selling plan (starts at Stage 4)</summary>
+        <ul>
+          <li>
+            <b>Why Stage 4:</b> once the plan agent works there is something
+            real to demo. Before that it is only slides.
+          </li>
+          <li>
+            <b>First, check your Coforge contract</b> for IP, side-business and
+            non-compete clauses. Not legal advice: ask HR or a lawyer.
+          </li>
+          <li>
+            Build the sellable version on your own time, laptop and accounts.
+            Keep company code and client data out of it.
+          </li>
+          <li>
+            <b>Pitch:</b> "A Jira ticket becomes a tested PR, with human gates,
+            an audit log and cost per story. Runs in your cloud with your API
+            keys."
+          </li>
+          <li>
+            <b>Buyer:</b> engineering managers and CTOs at product companies
+            with 50–500 engineers, on Jira + GitHub.
+          </li>
+          <li>
+            <b>Package:</b> self-hosted, one-command install, bring-your-own API
+            keys, one config file, GitHub App.
+          </li>
+          <li>
+            <b>Offer order:</b> 1) paid 30-day pilot, 2) yearly license +
+            support (open-core), 3) hosted SaaS only after 3 paying customers.
+          </li>
+          <li><b>Proof:</b> the PocketCounsel case study with real numbers.</li>
+        </ul>
+      </details>
+
+      <div class="filters">
+        <button data-f="all" class="on">All</button>
+        <button data-f="open">Open</button>
+        <button data-f="mine">Your tasks</button>
+        <button data-f="sell">Sell track</button>
+        <button data-f="pack">Package track</button>
+        <button id="export">Export</button>
+        <button id="import">Import</button>
+        <button id="reset">Reset</button>
+        <input id="file" type="file" accept="application/json" hidden />
+      </div>
+      <div id="days"></div>
+      <p class="note">
+        Tags: <span class="tag you">you</span> you do it (teaching mode: you
+        write the core logic) · <span class="tag">claude</span> Claude writes
+        boilerplate, config, tests or a first draft ·
+        <span class="tag sell">sell</span> sales ·
+        <span class="tag pack">package</span> packaging. Every build stage ends
+        with review, quiz, a learning-log entry and a short README section
+        (these become the docs site).
+      </p>
+    </main>
+    <script>
+      // [id, text, owner ("you" | "me"), doneByDefault, track ("build" | "sell" | "pack")]
+      // Keep ids stable: saved ticks are stored by id.
+      const PLAN = [
+        {
+          day: 0,
+          stage: "Demo spike",
+          title: "One-day manager demo (branch demo/e2e-spike)",
+          tasks: [
+            ["dm1", "Jira intake via MCP, one guard for every Jira write (SCRUM, adlc-demo only)", "me", 1],
+            ["dm2", "Root cause analysis with a provider-neutral model layer ($2 cap, 25 calls)", "me", 1],
+            ["dm3", "Spec gate: run pauses, survives restart, approve / reject with a reason", "me", 1],
+            ["dm4", "GitHub guard + docs-only draft PR + PR gate that never merges (tested on local git)", "me", 1],
+            ["dm5", "Dashboard board, work item and approvals served from the live backend", "me", 1],
+            ["dm6", "Browser E2E (dry run): both gates, reject needs a comment", "me", 1],
+            ["dm7", "Real run: ticket to real draft PR on Pocket-Counsel-Mobile, check it on GitHub", "you", 0],
+            ["dm8", "make demo / make reset (close demo PRs, delete adlc/* branches, archive run store); runbook is demo/cleanup/README.md", "me", 1],
+            ["dm9", "Hide or compute the mock cards (spend, median time, integrations) in hybrid mode", "me", 0],
+            ["dm10", "Delete the agent's comments on SCRUM-95..98 by hand in Jira (labels and status already reset)", "you", 0],
+            ["dm11", "Pick one lockfile, ignore .env.local, commit apps/admin on a branch", "you", 0],
+            ["dm12", "Rehearse the demo twice end to end, then revoke the Jira and GitHub tokens after", "you", 0],
+            ["dm13", "After the demo: write Stages 3-6 core logic yourself (the spike was written by Claude)", "you", 0],
+          ],
+        },
+        {
+          day: 1,
+          stage: "Stage 0",
+          title: "Python setup + project setup",
+          tasks: [
+            ["0a", "Install uv, pin Python 3.12", "you", 1],
+            ["0b", "pyproject, ruff, pytest, folder layout", "me", 1],
+            ["0c", "Write slugify (learn/stage0)", "you", 1],
+            ["0d", "Learning-log entry", "me", 1],
+            [
+              "1a2",
+              "Accept the brief's suggestions, export it to docs/brief.md",
+              "you",
+              0,
+            ],
+            [
+              "0e",
+              "Fill in the open-question answers (repo, Ready for agent status, golden set, Langfuse)",
+              "you",
+              0,
+            ],
+          ],
+        },
+        {
+          day: 2,
+          stage: "Stage 1a",
+          title: "Postgres + SQLAlchemy model",
+          tasks: [
+            [
+              "1a1",
+              "Docker compose, config, async DB session, /health",
+              "me",
+              1,
+            ],
+            [
+              "1a3",
+              "Write Org + WorkItem models (models.py, per docs/data-model.md)",
+              "you",
+              1,
+            ],
+            ["1a4", "Review model", "me", 1],
+            ["1a5", "Set up Alembic (async env.py)", "me", 1],
+            [
+              "1a6",
+              "Start Postgres (port 5433), generate and run first migration",
+              "you",
+              1,
+            ],
+            ["1a7", "Quiz, learning-log", "me", 0],
+          ],
+        },
+        {
+          day: 3,
+          stage: "Stage 1b",
+          title: "FastAPI CRUD for work_items",
+          tasks: [
+            ["1b1", "Pydantic schemas (create / update / out)", "me", 1],
+            [
+              "1b2",
+              "Routes: create, get, list, update (no delete: cancel via status)",
+              "you",
+              1,
+            ],
+            ["1b3", "API tests with httpx + pytest-asyncio", "me", 1],
+            ["1b4", "Code review, quiz, learning-log", "me", 0],
+          ],
+        },
+        {
+          day: 4,
+          stage: "Stage 1c",
+          title: "Rest of the data model",
+          tasks: [
+            [
+              "1c1",
+              "Models: users, agents, runs, artifacts, approvals (run_id), events (Claude wrote them on request)",
+              "you",
+              1,
+            ],
+            [
+              "1c4",
+              "org_id on every table (guarded by a test)",
+              "you",
+              1,
+            ],
+            ["1c2", "Migration + DB-rule tests (round trip verified)", "me", 1],
+            ["1c3", "Review, quiz, log", "me", 0],
+          ],
+        },
+        {
+          day: 5,
+          stage: "Stage 2a",
+          title: "LangGraph basics",
+          tasks: [
+            ["2a1", "Concept + tiny example (learn/stage2)", "me", 1],
+            ["2a2", "Define state, fake nodes, edges", "you", 1],
+            ["2a3", "Tests for the graph", "me", 1],
+            ["2a4", "Review, quiz, log", "me", 1],
+          ],
+        },
+        {
+          day: 6,
+          stage: "Stage 2b",
+          title: "Checkpointer + spec gate",
+          tasks: [
+            ["2b1", "Postgres checkpointer wiring", "me", 1],
+            ["2b2", "interrupt() at the spec gate + resume", "you", 1],
+            ["2b3", "Tests, review, quiz, log", "me", 1],
+          ],
+        },
+        {
+          day: 7,
+          stage: "Stage 3a",
+          title: "MCP basics + config",
+          tasks: [
+            ["3a1", "Concept + tiny MCP client example", "me", 1],
+            [
+              "3a3",
+              'Get a Jira API token; set up the ADLC sandbox space (Kanban: To Do, Ready for agent, Spec review, In progress, Done)',
+              "you",
+              1,
+            ],
+            [
+              "3a5",
+              "adlc.yaml config loader: Jira project, statuses, repo, gates. No hardcoded project keys or repo names",
+              "you",
+              1,
+            ],
+            ["3a4", "Quiz, log", "me", 1],
+          ],
+        },
+        {
+          day: 8,
+          stage: "Stage 3b",
+          title: "Jira intake",
+          tasks: [
+            ["3b1", 'Find "Ready for agent" tickets via MCP', "you", 0],
+            ["3b2", "Create work items from tickets (idempotent)", "you", 0],
+            [
+              "3b4",
+              "Put Jira behind a TrackerAdapter interface (Linear, Azure Boards later)",
+              "you",
+              0,
+            ],
+            [
+              "3b3",
+              "Tests with a mocked MCP client, review, quiz, log",
+              "me",
+              0,
+            ],
+          ],
+        },
+        {
+          day: 9,
+          stage: "Stage 4a",
+          title: "Plan agent",
+          tasks: [
+            [
+              "4a0",
+              "Anthropic API key + monthly spend cap (paid: decide first)",
+              "you",
+              0,
+            ],
+            ["4a1", "Concept: prompting + structured output", "me", 0],
+            [
+              "4a2",
+              "Prompt + Pydantic output schema for spec and criteria",
+              "you",
+              0,
+            ],
+            ["4a3", "Review, quiz, log", "me", 0],
+            [
+              "m1",
+              "Check your employment contract: IP, side business, non-compete",
+              "you",
+              0,
+              "sell",
+            ],
+          ],
+        },
+        {
+          day: 10,
+          stage: "Stage 4b",
+          title: "Spec gate API",
+          tasks: [
+            ["4b1", "Tool calling + retries", "you", 0],
+            ["4b2", "Spec gate API: approve / reject", "you", 0],
+            ["4b3", "Tests (fake LLM), review, quiz, log", "me", 0],
+            [
+              "m2",
+              "Write the one-line pitch + ideal customer profile",
+              "you",
+              0,
+              "sell",
+            ],
+          ],
+        },
+        {
+          day: 11,
+          stage: "Stage 5a",
+          title: "Coding agent sandbox",
+          tasks: [
+            [
+              "5a0",
+              "Commit PocketCounsel's uncommitted work to main",
+              "you",
+              0,
+            ],
+            ["5a1", "Concept: Agent SDK, sandboxing", "me", 0],
+            ["5a2", "Docker sandbox image + runner skeleton", "me", 0],
+            ["5a3", "Quiz, log", "me", 0],
+            [
+              "m3",
+              "Competitor scan: 5 tools (Copilot coding agent, Devin, Cursor agents, Factory, Rovo Dev); note the gaps",
+              "me",
+              0,
+              "sell",
+            ],
+          ],
+        },
+        {
+          day: 12,
+          stage: "Stage 5b",
+          title: "Agent loop",
+          tasks: [
+            ["5b1", "Branch, run tests, retry loop", "you", 0],
+            ["5b4", "Tests for the loop", "me", 0],
+            [
+              "m4",
+              "List 20 target companies + their engineering managers on LinkedIn",
+              "you",
+              0,
+              "sell",
+            ],
+          ],
+        },
+        {
+          day: 13,
+          stage: "Stage 5c",
+          title: "Guardrails",
+          tasks: [
+            ["5b2", "Max steps + cost cap", "you", 0],
+            ["5b3", "Tests, review, quiz, log", "me", 0],
+            [
+              "m5",
+              "Record a rough 2-minute demo of the agent loop",
+              "you",
+              0,
+              "sell",
+            ],
+            [
+              "m6",
+              "LinkedIn post #1: building ADLC in public",
+              "you",
+              0,
+              "sell",
+            ],
+          ],
+        },
+        {
+          day: 14,
+          stage: "Stage 6",
+          title: "GitHub PR + merge gate",
+          tasks: [
+            [
+              "6pre",
+              "GitHub App (not a personal token) + branch protection on main",
+              "you",
+              0,
+            ],
+            ["6a", "Open PR via GitHub MCP (least privilege)", "you", 0],
+            ["6b", "Merge gate only records approval; never merges", "you", 0],
+            [
+              "6d",
+              "Put GitHub behind a VcsAdapter interface (GitLab, Bitbucket later)",
+              "you",
+              0,
+            ],
+            ["6c", "Tests, review, quiz, log", "me", 0],
+            [
+              "m7",
+              "Book 5 discovery calls (ask about their pain, don't pitch)",
+              "you",
+              0,
+              "sell",
+            ],
+          ],
+        },
+        {
+          day: 15,
+          stage: "Stage 7a",
+          title: "Langfuse tracing",
+          tasks: [
+            [
+              "7a",
+              "Decide: Langfuse self-host vs cloud free tier (ask first if paid)",
+              "you",
+              1,
+            ],
+            ["7b", "Trace every step with tokens + cost", "you", 1],
+            [
+              "7e",
+              "Also save model name + price per run in our DB (for customer cost reports)",
+              "you",
+              1,
+            ],
+            [
+              "m8",
+              "Discovery calls 1–3; write down the top 3 pains",
+              "you",
+              0,
+              "sell",
+            ],
+          ],
+        },
+        {
+          day: 16,
+          stage: "Stage 7b",
+          title: "PII redaction",
+          tasks: [
+            ["7c", "PII redaction + tests", "you", 1],
+            ["7d", "Review, quiz, log", "me", 1],
+            [
+              "m9",
+              "Discovery calls 4–5; choose the first offer: service or open-core",
+              "you",
+              0,
+              "sell",
+            ],
+          ],
+        },
+        {
+          day: 17,
+          stage: "Stage 8",
+          title: "Golden evals",
+          tasks: [
+            [
+              "8a",
+              "Golden legal-question set: start with 10 questions",
+              "you",
+              1,
+            ],
+            ["8b", "Ragas / DeepEval in the Test stage", "you", 1],
+            ["8c", "Review, quiz, log", "me", 1],
+            [
+              "m10",
+              "Pricing guess (setup fee + yearly license); test 2–3 prices on calls",
+              "you",
+              0,
+              "sell",
+            ],
+          ],
+        },
+        {
+          day: 18,
+          stage: "Stage 9a",
+          title: "Admin panel: board",
+          tasks: [
+            ["9a1", "Next.js app scaffold in apps/admin", "me", 1],
+            ["9a2", "Kanban board from the API", "you", 1],
+            ["9a3", "Review, log", "me", 1],
+            [
+              "m11",
+              "Hardening list from the calls: multi-repo, BYO API key, SSO, tenant isolation",
+              "me",
+              0,
+              "sell",
+            ],
+          ],
+        },
+        {
+          day: 19,
+          stage: "Stage 9b",
+          title: "Admin panel: detail + approvals",
+          tasks: [
+            ["9b1", "Work item page", "you", 1],
+            ["9b2", "Approve / reject actions", "you", 1],
+            ["9b3", "Final review", "me", 1],
+            [
+              "m12",
+              "Security one-pager: data flow, no prod credentials, human gates, audit log",
+              "me",
+              0,
+              "sell",
+            ],
+          ],
+        },
+        {
+          day: 20,
+          stage: "Finish line",
+          title: "End-to-end on a real ticket",
+          tasks: [
+            [
+              "e1",
+              'Run a real Sprint 1 ticket, e.g. "Tune Qdrant search settings and sync docs"',
+              "you",
+              0,
+            ],
+            [
+              "e2",
+              "Record ticket-to-PR time, cost per story, eval result",
+              "you",
+              0,
+            ],
+            ["e3", "Fix what broke, log", "me", 0],
+          ],
+        },
+        {
+          day: 21,
+          stage: "Proof",
+          title: "Case study + demo",
+          tasks: [
+            ["e4", "Case study with the real numbers", "me", 0, "sell"],
+            ["e5", "Demo to your manager (ADLC proposal)", "you", 0],
+            [
+              "m13",
+              "Polished 3-minute demo video + one-page landing page with a waitlist",
+              "you",
+              0,
+              "sell",
+            ],
+            ["m14", "LinkedIn post #2: the real numbers", "you", 0, "sell"],
+          ],
+        },
+        {
+          day: 22,
+          stage: "Design partners",
+          title: "First outside users",
+          tasks: [
+            [
+              "m15",
+              "Offer 2–3 free or discounted 4-week pilots to the best discovery calls",
+              "you",
+              0,
+              "sell",
+            ],
+            [
+              "m16",
+              "Simple pilot agreement (scope, data, success metric); get a lawyer to review it",
+              "you",
+              0,
+              "sell",
+            ],
+            [
+              "m17",
+              "If open-sourcing: pick a license after the contract check",
+              "you",
+              0,
+              "sell",
+            ],
+          ],
+        },
+        {
+          day: 23,
+          stage: "Package 1",
+          title: "One-command install",
+          tasks: [
+            [
+              "p1",
+              "docker compose up runs the whole stack from a clean machine",
+              "me",
+              0,
+              "pack",
+            ],
+            [
+              "p2",
+              "Test the install on a fresh machine; time it (goal: under 15 minutes)",
+              "you",
+              0,
+              "pack",
+            ],
+          ],
+        },
+        {
+          day: 24,
+          stage: "Package 2",
+          title: "Setup wizard",
+          tasks: [
+            [
+              "p3",
+              "Admin-panel wizard: connect Jira, the GitHub App, Langfuse, API keys",
+              "you",
+              1,
+              "pack",
+            ],
+            ["p4", "Tests for the wizard, review, log", "me", 1, "pack"],
+          ],
+        },
+        {
+          day: 25,
+          stage: "Package 3",
+          title: "Config + stage templates",
+          tasks: [
+            [
+              "p5",
+              "adlc.yaml schema validation + a commented example file",
+              "me",
+              0,
+              "pack",
+            ],
+            [
+              "p6",
+              "Stage templates: Python service, React Native app, Node API",
+              "you",
+              0,
+              "pack",
+            ],
+          ],
+        },
+        {
+          day: 26,
+          stage: "Package 4",
+          title: "Docs + demo repo",
+          tasks: [
+            [
+              "p7",
+              "Docs site from the stage READMEs: install, config, security, FAQ",
+              "me",
+              0,
+              "pack",
+            ],
+            [
+              "p8",
+              "Public demo repo + Jira project people can try",
+              "you",
+              0,
+              "pack",
+            ],
+          ],
+        },
+        {
+          day: 27,
+          stage: "Package 5",
+          title: "Security pack",
+          tasks: [
+            ["p9", "Data-flow diagram + threat model", "me", 0, "pack"],
+            [
+              "p10",
+              "Answers to a standard vendor security questionnaire",
+              "you",
+              0,
+              "pack",
+            ],
+          ],
+        },
+        {
+          day: 28,
+          stage: "Package 6",
+          title: "License + first release",
+          tasks: [
+            [
+              "p11",
+              "Add LICENSE (open core / paid tier split), after the contract check",
+              "you",
+              0,
+              "pack",
+            ],
+            [
+              "p12",
+              "Release v0.1.0 with release notes and an upgrade guide",
+              "me",
+              0,
+              "pack",
+            ],
+          ],
+        },
+        {
+          day: 29,
+          stage: "Sales kit",
+          title: "Pilot offer",
+          tasks: [
+            [
+              "p13",
+              'Pilot offer page: "ADLC in 30 days": scope, price, success metric',
+              "you",
+              0,
+              "sell",
+            ],
+            [
+              "p14",
+              "Buyer FAQ: where code goes, who owns it, cost caps, GitLab/Bitbucket, models",
+              "me",
+              0,
+              "sell",
+            ],
+          ],
+        },
+        {
+          day: 30,
+          stage: "First sale",
+          title: "First paid pilot",
+          tasks: [
+            [
+              "p15",
+              "Pitch the paid pilot to your best design partner",
+              "you",
+              0,
+              "sell",
+            ],
+            [
+              "p16",
+              "Register the business and sign the pilot agreement (ask a CA first)",
+              "you",
+              0,
+              "sell",
+            ],
+          ],
+        },
+      ];
+
+      const KEY = "adlc-tracker-v1";
+      let state = {};
+      try {
+        state = JSON.parse(localStorage.getItem(KEY) || "{}");
+      } catch (e) {}
+      function norm() {
+        state._c = state._c || {};
+        state._t = state._t || {};
+        state._w = state._w || {};
+      }
+      norm();
+      const isDone = (id, def) => (id in state ? state[id] : !!def);
+      const trackOf = (t) => t[4] || "build";
+      let filter = "all";
+
+      function save() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      // Week starts on Monday; key = that Monday's date (local).
+      function ymd(d) {
+        return (
+          d.getFullYear() +
+          "-" +
+          String(d.getMonth() + 1).padStart(2, "0") +
+          "-" +
+          String(d.getDate()).padStart(2, "0")
+        );
+      }
+      function weekOf(dateStr) {
+        const d = dateStr ? new Date(dateStr + "T00:00:00") : new Date();
+        d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        return ymd(d);
+      }
+
+      function show(t) {
+        const [id, , who, def] = t;
+        if (filter === "open") return !isDone(id, def);
+        if (filter === "mine") return who === "you";
+        if (filter === "sell") return trackOf(t) === "sell";
+        if (filter === "pack") return trackOf(t) === "pack";
+        return true;
+      }
+
+      function weekCounts() {
+        const by = {};
+        for (const d of PLAN)
+          for (const t of d.tasks) {
+            const when = state._t[t[0]];
+            if (!when || !isDone(t[0], t[3])) continue;
+            const w = weekOf(when);
+            by[w] = by[w] || { build: 0, other: 0 };
+            if (trackOf(t) === "build") by[w].build++;
+            else by[w].other++;
+          }
+        return by;
+      }
+
+      function renderReview() {
+        const wk = weekOf();
+        const counts = weekCounts();
+        const cur = counts[wk] || { build: 0, other: 0 };
+        const man = state._w[wk] || {};
+        document.getElementById("w-build").textContent = cur.build;
+        document.getElementById("w-sell").textContent = cur.other;
+        for (const k of ["calls", "leads", "cost"]) {
+          const el = document.getElementById("w-" + k);
+          if (document.activeElement !== el) el.value = man[k] ?? "";
+        }
+        document.getElementById("w-label").textContent =
+          "Week of " +
+          wk +
+          " (Monday). Ticks are counted on the day you tick them.";
+        const weeks = [
+          ...new Set([...Object.keys(counts), ...Object.keys(state._w)]),
+        ]
+          .sort()
+          .reverse()
+          .slice(0, 8);
+        const tb = document.getElementById("w-hist");
+        tb.innerHTML = "";
+        for (const w of weeks) {
+          const c = counts[w] || { build: 0, other: 0 },
+            m = state._w[w] || {};
+          const tr = document.createElement("tr");
+          for (const v of [
+            w,
+            c.build,
+            c.other,
+            m.calls ?? "",
+            m.leads ?? "",
+            m.cost ?? "",
+          ]) {
+            const td = document.createElement("td");
+            td.textContent = v;
+            tr.appendChild(td);
+          }
+          tb.appendChild(tr);
+        }
+      }
+
+      function render() {
+        const root = document.getElementById("days");
+        root.innerHTML = "";
+        const tot = { build: 0, sell: 0, pack: 0 },
+          dn = { build: 0, sell: 0, pack: 0 };
+        let next = null;
+        for (const d of PLAN) {
+          for (const t of d.tasks) {
+            const tr = trackOf(t),
+              on = isDone(t[0], t[3]);
+            tot[tr]++;
+            if (on) dn[tr]++;
+            if (!on && !next) next = { d, t };
+          }
+          const tasks = d.tasks.filter(show);
+          if (!tasks.length) continue;
+          const dd = d.tasks.filter((t) => isDone(t[0], t[3])).length;
+          const complete = dd === d.tasks.length;
+          const el = document.createElement("section");
+          el.className = "day" + (complete ? " complete" : "");
+          const collapsed =
+            d.day in state._c ? state._c[d.day] : complete && filter === "all";
+          if (collapsed) el.classList.add("collapsed");
+          el.innerHTML = `<div class="head"><div><h2>Day ${d.day}: ${d.title}</h2><span class="who">${d.stage}</span></div><small>${dd}/${d.tasks.length}</small></div><ul class="tasks"></ul>`;
+          el.querySelector(".head").onclick = () => {
+            state._c[d.day] = !el.classList.contains("collapsed");
+            el.classList.toggle("collapsed");
+            save();
+          };
+          const ul = el.querySelector("ul");
+          for (const t of tasks) {
+            const [id, text, who, def] = t;
+            const on = isDone(id, def),
+              tr = trackOf(t);
+            const li = document.createElement("li");
+            if (on) li.className = "done";
+            li.innerHTML =
+              `<label><input type="checkbox" ${on ? "checked" : ""}><span class="t"></span></label>` +
+              (tr === "sell"
+                ? `<span class="tag sell">sell</span>`
+                : tr === "pack"
+                  ? `<span class="tag pack">package</span>`
+                  : "") +
+              `<span class="tag ${who === "you" ? "you" : ""}">${who === "you" ? "you" : "claude"}</span>`;
+            li.querySelector(".t").textContent = text;
+            li.querySelector("input").onchange = (e) => {
+              state[id] = e.target.checked;
+              if (e.target.checked) state._t[id] = ymd(new Date());
+              else delete state._t[id];
+              save();
+              render();
+            };
+            ul.appendChild(li);
+          }
+          root.appendChild(el);
+        }
+        for (const k of ["build", "sell", "pack"]) {
+          const p = tot[k] ? Math.round((dn[k] / tot[k]) * 100) : 0;
+          document.getElementById("fill-" + k).style.width = p + "%";
+          document.getElementById("stat-" + k).textContent =
+            `${dn[k]}/${tot[k]} · ${p}%`;
+        }
+        const td = document.getElementById("today");
+        if (next) {
+          td.innerHTML = `<b>Next up:</b> Day ${next.d.day} (${next.d.stage}): <span id="nt"></span>`;
+          document.getElementById("nt").textContent = next.t[1];
+        } else
+          td.innerHTML =
+            "<b>All done.</b> First paid pilot signed. Time for Phase 2.";
+        renderReview();
+      }
+
+      for (const k of ["calls", "leads", "cost"]) {
+        document.getElementById("w-" + k).oninput = (e) => {
+          const wk = weekOf();
+          state._w[wk] = state._w[wk] || {};
+          if (e.target.value === "") delete state._w[wk][k];
+          else state._w[wk][k] = Number(e.target.value);
+          save();
+          renderReview();
+        };
+      }
+
+      document.querySelectorAll("[data-f]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            filter = b.dataset.f;
+            document
+              .querySelectorAll("[data-f]")
+              .forEach((x) => x.classList.toggle("on", x === b));
+            render();
+          }),
+      );
+
+      document.getElementById("export").onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], {
+          type: "application/json",
+        });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "adlc-tracker-backup-" + ymd(new Date()) + ".json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+      document.getElementById("import").onclick = () =>
+        document.getElementById("file").click();
+      document.getElementById("file").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        try {
+          const data = JSON.parse(await f.text());
+          if (typeof data !== "object" || data === null || Array.isArray(data))
+            throw new Error("bad file");
+          if (!confirm("Replace your current progress with this backup?"))
+            return;
+          state = data;
+          norm();
+          save();
+          render();
+        } catch (err) {
+          alert("That file is not a tracker backup.");
+        }
+        e.target.value = "";
+      };
+      document.getElementById("reset").onclick = () => {
+        if (
+          !confirm(
+            "Reset all progress? This cannot be undone. Export a backup first if unsure.",
+          )
+        )
+          return;
+        state = {};
+        norm();
+        save();
+        render();
+      };
+      render();
+    </script>
+  </body>
+</html>

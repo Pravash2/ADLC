@@ -1,0 +1,6 @@
+# What goes INTO the sandbox image. Edit this, then regenerate the lock:
+#   uv pip compile docker/sandbox-requirements.in --generate-hashes --python-version 3.12 \
+#     --python-platform linux -o docker/sandbox-requirements.txt
+claude-agent-sdk==0.2.190
+pytest==9.2.0
+ruff==0.17.6

@@ -1,0 +1,15 @@
+{
+  "_fixture": "A native iOS crash. Fake data.",
+  "tickets": [
+    {
+      "key": "SCRUM-202",
+      "summary": "App crashes on launch on iPhone after iOS 17.2",
+      "description": "EXC_BAD_ACCESS in libswiftCore.dylib. Thread 0 Crashed: 0 libswiftCore.dylib swift_retain, 1 AnswerApp ViewController.swift:88.",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "status": "ready-for-agent",
+      "error_id": "DEMO-2"
+    }
+  ]
+}

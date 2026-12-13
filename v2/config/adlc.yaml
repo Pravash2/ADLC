@@ -1,0 +1,141 @@
+# The ONE config for v2. No secrets here (they live in .env).
+# `provider: mock` replays recorded answers and is free. To use a real, paid API, pick a model
+# set: `use_models: anthropic` or `use_models: openai` below (or ADLC_MODELS=openai in .env),
+# and put ANTHROPIC_API_KEY or OPENAI_API_KEY in .env.
+mode: full # rca_only stops after the root cause
+
+models: # prices are USD per 1M tokens, quoted so they stay exact decimals
+  triage:
+    provider: mock
+    model: claude-haiku-5-5
+    max_tokens: 4096 # thinking counts too, so leave room
+    effort: low
+    prices: {input: "0.10", cache_write: "0.125", cache_read: "0.01", output: "0.50"}
+  rca:
+    provider: mock
+    model: claude-sonnet-5-5
+    max_tokens: 4096
+    effort: medium
+    prices: {input: "2.00", cache_write: "2.50", cache_read: "0.10", output: "10.00"}
+  fix:
+    provider: mock
+    model: claude-sonnet-5-5
+    max_tokens: 4096
+    effort: medium
+    prices: {input: "2.00", cache_write: "2.50", cache_read: "0.10", output: "10.00"}
+
+use_models: "" # "" = the `models` above
+
+model_sets:
+  anthropic:
+    triage: {provider: anthropic, model: claude-haiku-5-5, max_tokens: 4096, effort: low,
+             prices: {input: "0.10", cache_write: "0.125", cache_read: "0.01", output: "0.50"}}
+    rca: {provider: anthropic, model: claude-sonnet-5-5, max_tokens: 4096, effort: medium,
+          prices: {input: "2.00", cache_write: "2.50", cache_read: "0.10", output: "10.00"}}
+    fix: {provider: anthropic, model: claude-sonnet-5-5, max_tokens: 4096, effort: medium,
+          prices: {input: "2.00", cache_write: "2.50", cache_read: "0.10", output: "10.00"}}
+  openai: # prices read from OpenAI's pricing page on 2026-12-10; check them before a real run
+    triage: {provider: openai, model: gpt-6-luna, max_tokens: 4096, effort: low,
+             prices: {input: "0.10", cache_write: "0.125", cache_read: "0.01", output: "0.50"}}
+    rca: {provider: openai, model: gpt-6.2-sol, max_tokens: 4096, effort: medium,
+          prices: {input: "2.00", cache_write: "2.50", cache_read: "0.10", output: "10.00"}}
+    fix: {provider: openai, model: gpt-6.2-sol, max_tokens: 4096, effort: medium,
+          prices: {input: "2.00", cache_write: "2.50", cache_read: "0.10", output: "10.00"}}
+
+caps:
+  rca_steps: 15
+  rca_usd: "0.60"
+  rca_minutes: 10
+  fix_steps: 25
+  fix_attempts: 3
+  fix_usd: "1.40"
+  fix_minutes: 20 # per attempt
+  run_usd: "2.05" # rca + fix + 0.05 for triage
+  day_usd: "25.00"
+  max_concurrent_runs: 2
+
+diff:
+  max_files: 10
+  max_lines: 300
+  blocked: [".github/*", "*migrations/*", "infra/*", "deploy/*", "Dockerfile*", ".env*", "*.pem", "*.key",
+            "*.lock", "package-lock.json", "pnpm-lock.yaml", "package.json", "pyproject.toml", "requirements*.txt",
+            "ios/*", "android/*", "Podfile*", "*.gradle", "metro.config.*", "babel.config.*", "app.json", "fastlane/*",
+            "conftest.py", "pytest.ini", "tox.ini", "setup.cfg", ".claude/*", "CLAUDE.md", ".gitignore", ".gitattributes", "*prompts/*"]
+
+labels:
+  intake: ready-for-agent
+  picked: adlc-picked
+  rca_ready: adlc-rca-ready
+  rca_approved: adlc-rca-approved # a human adds one of these two to answer Gate 1
+  rca_rejected: adlc-rca-rejected
+  rca_revise: adlc-rca-revise # with a comment: try the RCA once more using it as a hint
+  pr_open: adlc-pr-open
+  exited: adlc-exit
+
+tracker:
+  project: SCRUM # the agent only touches tickets named SCRUM-<n>
+  bot_user: agent # the harness's own Jira user: its labels never count as an approval
+  ready_status: ready-for-agent
+  poll_seconds: 60
+
+# local: a fix becomes two files in v2/prs/. github: a real draft PR (needs GITHUB_TOKEN in .env,
+# a fine-grained token on that one repo: contents, pull requests, and read access to checks).
+pull_requests: local
+
+approvers: [] # who may approve a gate; filled before the first real run (Jira user names)
+gate_timeout_days: 14 # a run left waiting at a gate longer than this is closed
+
+# {python} becomes the running interpreter. Per-service commands arrive in step 0.7.
+test_command: ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+lint_command: ["{python}", "-m", "ruff", "check", "--no-cache", "."]
+# Test files or ids that need the network or a live model: never run inside the box.
+network_tests: []
+
+# The secret scanner for every patch (scripts/install_gitleaks.sh). Remove to use only our own patterns.
+gitleaks: .tools/gitleaks
+
+# The sandbox image for our own fixtures, run by ID so it cannot change under us. This ID is
+# from a build on this machine: after scripts/build_sandbox.sh, paste the ID it prints.
+sandbox_image: "sha256:3ee5c6a2e6a4951f9adba988af244b1d08ba546a4ab9a38130584488f94ff8f9"
+
+# The service catalog. repo, repo_path and project are placeholders until D0.4.
+services:
+  mobile-app:
+    repo: your-org/your-mobile-app
+    repo_path: ~/work/your-mobile-app
+    # Small JS-only fixes ship over the air: a merge into ota/X.Y.Z publishes to Staging and
+    # you promote by hand. A change that needs a store build goes to release/X.Y.Z instead.
+    # `main` is far behind: change this with each new version.
+    target_branch: ota/1.0.6
+    release_tag_pattern: "v*"
+    error_source: {kind: sentry, project: mobile-app} # your real Sentry project name goes here
+    # Not Python, so it names its toolchain and its own image and commands (fix/toolchains.py).
+    # A bug someone saw (no crash in Sentry) is worked from the ticket text.
+    accept_reports: true
+    toolchain: node
+    # scripts/build_node_sandbox.sh ~/work/your-mobile-app mobile  (again if the lockfile changes)
+    sandbox_image: "sha256:64385d60fab36f94c38df9fb1571a2b25a0348cfc33db4841692cae84e893557"
+    test_command: ["/node_modules/.bin/jest", "--ci", "--runInBand", "--no-watchman"]
+    lint_command: ["/node_modules/.bin/eslint", "--quiet", "."]
+    typecheck_command: ["/node_modules/.bin/tsc", "--noEmit"]
+    blocked_paths: ["android/*", "ios/*", "patches/*"]
+    approvers: []
+  trinet-assistant:
+    repo: your-org/trinet-assistant
+    repo_path: ~/work/trinet-assistant
+    target_branch: main
+    release_tag_pattern: "v*"
+    error_source: {kind: elastic, project: trinet-assistant}
+    test_command: ["pytest", "-q"]
+    lint_command: ["ruff", "check", "."]
+    typecheck_command: ["mypy", "."]
+    blocked_paths: ["deploy/*"]
+    approvers: []
+
+# Extra advice for the root-cause prompt, by triage bug_class (step 5.7). Empty until the shadow
+# pilot shows which classes fail. Bump `version` on every wording change: it is logged per run.
+# prompt_modules:
+#   code:
+#     version: 1
+#     text: "Check every lookup for a missing key before suggesting a fix."
+prompt_modules: {}

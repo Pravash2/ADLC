@@ -1,0 +1,16 @@
+{
+  "responses": [
+    {
+      "json": {
+        "bug_class": "unknown",
+        "service": "mobile-app",
+        "can_handle": false,
+        "reason": "This is a support question about a refund, not a software defect."
+      },
+      "usage": {
+        "input": 700,
+        "output": 50
+      }
+    }
+  ]
+}

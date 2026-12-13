@@ -1,0 +1,361 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Trinet ADLC harness diagrams</title><style>
+@page { size: 297mm 210mm; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Helvetica, Arial, sans-serif; color: #1f1f1f; }
+.page { width: 297mm; height: 210mm; padding: 11mm 14mm 0; position: relative; page-break-after: always; overflow: hidden; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+.sub { color: #666; font-size: 12px; margin: 0 0 14px; }
+.foot { position: absolute; right: 14mm; bottom: 7mm; font-size: 10px; color: #777; }
+.cols { display: grid; gap: 22px; margin-top: 8px; }
+.cols h3 { font-size: 12.5px; margin: 0 0 5px; }
+.cols ul { margin: 0; padding-left: 14px; }
+.cols li { font-size: 10px; line-height: 1.35; margin-bottom: 3px; color: #333; }
+code { font-family: Menlo, Consolas, monospace; font-size: 0.92em; }
+pre { font-family: Menlo, Consolas, monospace; font-size: 9px; line-height: 1.45; margin: 0; color: #333; white-space: pre-wrap; }
+.tools .heads, .tools .bodies { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; }
+.colhead { background: #1c1c1c; color: #fff; font-weight: 700; font-size: 12.5px; text-align: center; padding: 9px 4px; border-radius: 5px; margin-bottom: 10px; }
+.colbody { display: flex; flex-direction: column; gap: 8px; }
+.card { border: 1px solid #d4d4d4; border-radius: 6px; padding: 7px 9px 8px; }
+.card b { display: block; font-size: 11px; margin: 5px 0 3px; }
+.card p { margin: 0 0 3px; font-size: 9.5px; line-height: 1.3; color: #333; }
+.card i { font-size: 9px; color: #777; }
+.pill { font-size: 8px; font-weight: 700; padding: 2px 5px; border-radius: 3px; letter-spacing: .3px; }
+.pill.new { background: #e6ecff; color: #2f54eb; }
+.pill.repo { background: #e3f3e8; color: #237a46; }
+.pill.opt { background: #eee; color: #666; }
+.pill.chg { background: #fdeee3; color: #c2410c; }
+.note { position: absolute; bottom: 15mm; left: 14mm; right: 14mm; font-size: 10px; color: #444; margin: 0; }
+.stores { display: grid; grid-template-columns: 2.15fr 1fr; gap: 12px; }
+.store { border-radius: 8px; padding: 8px 10px 8px; }
+.store.pg { border: 1.6px solid #237a46; background: #f7fbf8; }
+.store.lfs { border: 1.3px solid #b9b9b9; background: #fff; margin-bottom: 10px; }
+.store.tmp { border: 1.3px dashed #c2410c; background: #fff; }
+.shead { font-weight: 700; font-size: 12.5px; margin-bottom: 6px; }
+.store.pg .shead { color: #237a46; }
+.tri { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 10px; }
+.tri h4 { font-size: 11px; margin: 0 0 2px; }
+.tiny { font-size: 9.5px; color: #666; margin: 0 0 4px; line-height: 1.3; }
+table { border-collapse: collapse; width: 100%; margin-bottom: 4px; }
+td { font-size: 9.6px; padding: 3px 4px; border-top: 1px solid #e2e2e2; vertical-align: top; line-height: 1.3; color: #333; }
+td:first-child { white-space: nowrap; font-weight: 600; color: #1f1f1f; }
+.store.tmp ul { margin: 0; padding-left: 14px; }
+.store.tmp li { font-size: 9.5px; line-height: 1.35; margin-bottom: 2px; }
+.bottom { display: grid; grid-template-columns: 2.15fr 1fr; gap: 12px; margin-top: 14px; }
+.ret h3 { font-size: 12.5px; margin: 0 0 6px; }
+.ret td { font-size: 10px; }
+.flow h3 { font-size: 12.5px; margin: 0 0 6px; }
+.flow ol { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 18px; margin: 0; padding-left: 16px; }
+.flow li { font-size: 10.5px; line-height: 1.4; margin-bottom: 3px; }
+</style></head><body>
+<section class="page">
+<h1>1 · How the harness runs one production bug</h1><p class="sub">One Jira bug = one LangGraph thread. Two human gates. Every stage can end the run cleanly (dashed boxes).</p>
+<svg viewBox="0 0 1016 498" width="1016" height="498" font-family="Helvetica, Arial, sans-serif"><defs>
+<marker id="a-grey" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#555"/></marker>
+<marker id="a-red" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#c2410c"/></marker>
+<marker id="a-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#2f54eb"/></marker>
+</defs><rect x="0.0" y="88" width="180" height="86" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="90.0" y="121.65" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Intake</text>
+<text x="90.0" y="136.45" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">JQL poll every 60 s</text>
+<text x="90.0" y="150.54999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">label adlc-agent</text>
+<rect x="5.0" y="29" width="170" height="29" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="90.0" y="46.75000000000001" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">no ticket: sleep 60 s</text>
+<path d="M90.0,88 L90.0,60" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<path d="M180.0,131.0 L208.0,131.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="209.0" y="88" width="180" height="86" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="299.0" y="114.6" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Claim</text>
+<text x="299.0" y="129.39999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">adlc-picked label</text>
+<text x="299.0" y="143.49999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">run row in Postgres</text>
+<text x="299.0" y="157.59999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">one runner (advisory lock)</text>
+<rect x="214.0" y="16" width="170" height="42" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="299.0" y="33.7" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">2 active runs busy: wait</text>
+<text x="299.0" y="46.800000000000004" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">(parked at a gate: not counted)</text>
+<path d="M299.0,88 L299.0,60" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<path d="M389.0,131.0 L417.0,131.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="418.0" y="88" width="180" height="86" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="508.0" y="114.6" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Triage · Haiku</text>
+<text x="508.0" y="129.39999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">bug class, service</text>
+<text x="508.0" y="143.49999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">duplicate check</text>
+<text x="508.0" y="157.59999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">about $0.001</text>
+<rect x="410.0" y="3" width="196" height="55" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="508.0" y="20.650000000000002" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">not code, native, visual: hand back</text>
+<text x="508.0" y="33.75000000000001" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">duplicate: link to first run</text>
+<text x="508.0" y="46.85000000000001" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">prompt bug: RCA only</text>
+<path d="M508.0,88 L508.0,60" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<path d="M598.0,131.0 L626.0,131.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="627.0" y="88" width="180" height="86" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="717.0" y="107.55" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Evidence pack</text>
+<text x="717.0" y="122.35" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Sentry event (app)</text>
+<text x="717.0" y="136.45" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">ES logs (assistant), git log</text>
+<text x="717.0" y="150.54999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">pinned to base_sha</text>
+<text x="717.0" y="164.64999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">PII + secrets redact, defang</text>
+<rect x="632.0" y="16" width="170" height="42" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="717.0" y="33.7" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">too little data or</text>
+<text x="717.0" y="46.800000000000004" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">minified frames: needs-info</text>
+<path d="M717.0,88 L717.0,60" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<path d="M807.0,131.0 L835.0,131.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="836.0" y="88" width="180" height="86" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="926.0" y="107.55" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Root cause · Sonnet</text>
+<text x="926.0" y="122.35" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">read-only tools, &lt;=15 steps</text>
+<text x="926.0" y="136.45" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">tool results redacted</text>
+<text x="926.0" y="150.54999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">grounding checks</text>
+<text x="926.0" y="164.64999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">+ bug-class module</text>
+<rect x="841.0" y="16" width="170" height="42" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="926.0" y="33.7" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">low confidence or</text>
+<text x="926.0" y="46.800000000000004" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">rca_only mode: RCA only</text>
+<path d="M926.0,88 L926.0,60" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<rect x="0.0" y="300" width="150" height="78" rx="7" fill="#eef2ff" stroke="#2f54eb" stroke-width="2.2" />
+<text x="75.0" y="322.35" text-anchor="middle" font-size="12" font-weight="700" fill="#2f54eb">Gate 2 · merge</text>
+<text x="75.0" y="337.15000000000003" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">human merges on GitHub</text>
+<text x="75.0" y="351.25000000000006" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">CI status shown</text>
+<text x="75.0" y="365.3500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">agent only records it</text>
+<path d="M75.0,378 L75.0,422" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<rect x="0.0" y="424" width="150" height="42" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="75.0" y="441.7" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">closed or 14 days: end</text>
+<text x="75.0" y="454.8" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">merged: Done</text>
+<rect x="173.2" y="300" width="150" height="78" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="248.2" y="322.35" text-anchor="middle" font-size="12" font-weight="700" fill="#1f1f1f">Draft PR</text>
+<text x="248.2" y="337.15000000000003" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">branch adlc/KEY-slug</text>
+<text x="248.2" y="351.25000000000006" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">RCA + cost in body</text>
+<text x="248.2" y="365.3500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">push once, never force</text>
+<path d="M173.2,339.0 L151.0,339.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<path d="M248.2,378 L248.2,422" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<rect x="173.2" y="424" width="150" height="29" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="248.2" y="441.75" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">push refused: keep branch</text>
+<rect x="346.4" y="300" width="150" height="78" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="421.4" y="322.35" text-anchor="middle" font-size="12" font-weight="700" fill="#1f1f1f">Validate</text>
+<text x="421.4" y="337.15000000000003" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">baseline + fail-to-pass</text>
+<text x="421.4" y="351.25000000000006" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">related tests, lint, tsc</text>
+<text x="421.4" y="365.3500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">diff guard, gitleaks</text>
+<path d="M346.4,339.0 L324.2,339.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="519.5999999999999" y="300" width="150" height="78" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="594.5999999999999" y="322.35" text-anchor="middle" font-size="12" font-weight="700" fill="#1f1f1f">Fix · own loop</text>
+<text x="594.5999999999999" y="337.15000000000003" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">loop + model on host</text>
+<text x="594.5999999999999" y="351.25000000000006" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Docker box, no network</text>
+<text x="594.5999999999999" y="365.3500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">&lt;=25 steps x 3 attempts</text>
+<path d="M519.5999999999999,339.0 L497.3999999999999,339.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<path d="M619.5999999999999,378 L619.5999999999999,422" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<rect x="519.5999999999999" y="424" width="150" height="42" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="594.5999999999999" y="441.7" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">3 attempts or cap:</text>
+<text x="594.5999999999999" y="454.8" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">could-not-fix</text>
+<rect x="692.8" y="300" width="150" height="78" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="767.8" y="322.35" text-anchor="middle" font-size="12" font-weight="700" fill="#1f1f1f">Drift check</text>
+<text x="767.8" y="337.15000000000003" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">files changed since</text>
+<text x="767.8" y="351.25000000000006" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">base_sha? re-ground</text>
+<text x="767.8" y="365.3500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">on the target head</text>
+<path d="M692.8,339.0 L670.5999999999999,339.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<path d="M767.8,378 L767.8,422" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<rect x="692.8" y="424" width="150" height="42" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="767.8" y="441.7" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">line changed on main:</text>
+<text x="767.8" y="454.8" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">code-moved (maybe fixed)</text>
+<rect x="866.0" y="300" width="150" height="78" rx="7" fill="#eef2ff" stroke="#2f54eb" stroke-width="2.2" />
+<text x="941.0" y="322.35" text-anchor="middle" font-size="12" font-weight="700" fill="#2f54eb">Gate 1 · RCA approval</text>
+<text x="941.0" y="337.15000000000003" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">human on Jira:</text>
+<text x="941.0" y="351.25000000000006" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">approve, reject, revise</text>
+<text x="941.0" y="365.3500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">interrupt() waits</text>
+<path d="M866.0,339.0 L843.8,339.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<path d="M941.0,378 L941.0,422" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<rect x="866.0" y="424" width="150" height="29" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="941.0" y="441.75" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">rejected or 14 days: end</text>
+<path d="M401.4,378 L401.4,404 L569.5999999999999,404" fill="none" stroke="#c2410c" stroke-width="1.4"/>
+<path d="M569.5999999999999,404 L569.5999999999999,380" fill="none" stroke="#c2410c" stroke-width="1.4"  marker-end="url(#a-red)"/>
+<text x="485.49999999999994" y="399" text-anchor="middle" font-size="9.5" fill="#666" font-weight="400" font-style="italic">fail: next attempt</text>
+<path d="M985,174 L985,299" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<text x="977" y="214" text-anchor="end" font-size="9.5" fill="#666" font-weight="400" font-style="italic">RCA posted</text>
+<text x="977" y="226" text-anchor="end" font-size="9.5" fill="#666" font-weight="400" font-style="italic">on Jira</text>
+<path d="M900,300 L900,175" fill="none" stroke="#2f54eb" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-blue)"/>
+<text x="892" y="238" text-anchor="end" font-size="9.5" fill="#2f54eb" font-weight="400" font-style="italic">revise + hint</text>
+<text x="892" y="250" text-anchor="end" font-size="9.5" fill="#2f54eb" font-weight="400" font-style="italic">(once, same cap)</text>
+<rect x="0" y="480" width="22" height="13" rx="3" fill="#eef2ff" stroke="#2f54eb" stroke-width="2"/>
+<text x="30" y="490.5" text-anchor="start" font-size="9.5" fill="#444" font-weight="400" >human gate (LangGraph interrupt)</text>
+<rect x="230" y="480" width="22" height="13" rx="3" fill="#fff" stroke="#c2410c" stroke-dasharray="4,2"/>
+<text x="260" y="490.5" text-anchor="start" font-size="9.5" fill="#444" font-weight="400" >clean exit: Jira comment + label, run closed</text>
+<text x="1016" y="490.5" text-anchor="end" font-size="9.5" fill="#444" font-weight="700" >Demo repos: React Native app (errors in Sentry) · Trinet assistant (Python, logs in Elasticsearch)</text></svg><div class="cols" style="grid-template-columns:repeat(3,1fr)"><div><h3>Triggers and concurrency</h3><ul><li>Poll Jira DC every 60 s (webhook later; polling stays as fallback).</li><li>Max 2 active runs; runs parked at a gate do not count.</li><li>One runner process, held by a Postgres advisory lock.</li><li>thread_id = ticket key, so a restart resumes the same run.</li><li>Gates wait up to 14 days; state is in Postgres, not in RAM.</li></ul></div><div><h3>Caps (hard stops, checked in code)</h3><ul><li>RCA: 15 tool steps, $0.60, 10 min (a revise stays inside it).</li><li>Fix: 25 steps an attempt, 3 attempts, $1.40 total, 20 min each.</li><li>Run: $2.05 (room for triage and retries). Day: $25, then intake pauses.</li><li>Diff: &lt;=10 files, &lt;=300 lines; no CI, migration, lockfile, <code>ios/</code>, <code>android/</code> or prompt files.</li></ul></div><div><h3>What never happens</h3><ul><li>No merge, deploy, or force-push by the agent.</li><li>No production DB, Redis, Firestore or Qdrant access.</li><li>No PII or secrets in any model call, tool results included.</li><li>No raw ticket text in the coding agent: only the approved plan.</li><li>No personal accounts or cookies: service tokens only.</li></ul></div></div>
+<div class="foot">Trinet ADLC harness · 4 Dec 2026 (rev 2) · page 1 of 5</div>
+</section>
+<section class="page">
+<h1>2 · Tools: which one for which job</h1><p class="sub">Best pick per stage, with the alternative. <span class="pill repo">IN REPO</span> exists in v1 · <span class="pill new">NEW</span> needs your OK · <span class="pill chg">CHANGED</span> extended in this review · <span class="pill opt">OPTIONAL</span></p>
+<div class="tools"><div class="heads"><div class="colhead">Intake + Jira</div><div class="colhead">Evidence</div><div class="colhead">Root cause</div><div class="colhead">Fix</div><div class="colhead">Validate + PR</div><div class="colhead">State, memory, cost</div></div><div class="bodies"><div class="colbody"><div class="card"><span class="pill new">NEW</span><b>Jira DC REST v2</b><p>httpx async client, PAT as Bearer. DC has no official MCP.</p><i>alt: mcp-atlassian (community MCP)</i></div><div class="card"><span class="pill repo">IN REPO</span><b>Atlassian Rovo MCP</b><p>Cloud only. Keep for the sandbox demo.</p><i>mcp v2 client already written</i></div><div class="card"><span class="pill repo">IN REPO</span><b>JiraGuard</b><p>Project + ticket + label check before every write.</p><i>jira_guard.py</i></div></div><div class="colbody"><div class="card"><span class="pill new">NEW</span><b>Sentry API (mobile app)</b><p>Read-only token. Needs source maps per release, or frames stay minified.</p><i>was optional; now required</i></div><div class="card"><span class="pill new">NEW</span><b>Elasticsearch client</b><p>Assistant logs only. Read-only key, fixed index, ±15 min. Chat text dropped.</p><i>alt: OpenSearch client</i></div><div class="card"><span class="pill repo">IN REPO</span><b>git CLI + mirror cache</b><p>log, blame, release tags from a full mirror, not a shallow clone.</p><i>alt: GitPython</i></div><div class="card"><span class="pill chg">CHANGED</span><b>redact.py + defang.py</b><p>Adds SSN, bank, DOB, address, ids, secrets. Runs on every tool result.</p><i>upgrade: MS Presidio for names</i></div></div><div class="colbody"><div class="card"><span class="pill new">NEW</span><b>Claude Sonnet 5.5</b><p>anthropic SDK, prompt caching, JSON output to RootCause. Retries with backoff.</p><i>triage: Haiku 5.5 · Bedrock if Trinet requires</i></div><div class="card"><span class="pill new">NEW</span><b>ripgrep</b><p>Fast exact search over the clone. No index to keep.</p><i>alt: git grep</i></div><div class="card"><span class="pill new">NEW</span><b>Serena MCP</b><p>LSP symbols and references. Python: pyright. TS: typescript LS.</p><i>alt: universal-ctags</i></div><div class="card"><span class="pill opt">OPTIONAL</span><b>tree-sitter repo map</b><p>Symbol outline for very large repos.</p><i>only if Serena is slow</i></div></div><div class="colbody"><div class="card"><span class="pill repo">IN REPO</span><b>Own tool loop (v1 harness)</b><p>Runs on the host. Each tool call = one docker exec with a fixed command.</p><i>alt: Claude Agent SDK in the box (design B)</i></div><div class="card"><span class="pill new">NEW</span><b>Docker CLI or docker-py</b><p>Create, run, collect, destroy one container an attempt.</p><i>Docker already in compose</i></div><div class="card"><span class="pill new">NEW</span><b>Two sandbox images</b><p>App: Node, Jest, tsc, ESLint. Assistant: Python, pytest, ruff.</p><i>built nightly, pinned by digest</i></div><div class="card"><span class="pill opt">OPTIONAL</span><b>gVisor (runsc)</b><p>Kernel-level isolation for untrusted code.</p><i>add for Trinet prod</i></div></div><div class="colbody"><div class="card"><span class="pill new">NEW</span><b>Related tests</b><p>App: jest --findRelatedTests. Assistant: test file by name. Baseline + fail-to-pass.</p><i>full suite runs in CI</i></div><div class="card"><span class="pill new">NEW</span><b>gitleaks</b><p>Secret scan on the diff before push.</p><i>alt: trufflehog</i></div><div class="card"><span class="pill repo">IN REPO</span><b>GitHub REST</b><p>Fine-grained token: contents + PRs, one repo. Draft only. Reads CI checks.</p><i>alt: GitHub MCP server</i></div><div class="card"><span class="pill opt">OPTIONAL</span><b>Semgrep OSS</b><p>Block risky patterns in the diff.</p><i>phase 2</i></div></div><div class="colbody"><div class="card"><span class="pill repo">IN REPO</span><b>LangGraph PostgresSaver</b><p>Checkpoint after every node. Resume after gates.</p><i>SQLite only for local demo</i></div><div class="card"><span class="pill new">NEW</span><b>LangGraph PostgresStore</b><p>Long-term memory: past RCAs, service notes. Pilot: match by error signature.</p><i>pgvector index later</i></div><div class="card"><span class="pill repo">IN REPO</span><b>Langfuse self-hosted (v3)</b><p>Traces, tokens and USD per step. Brings ClickHouse, Redis, MinIO.</p><i>redacted text only</i></div><div class="card"><span class="pill repo">IN REPO</span><b>Postgres 16</b><p>runs, events, artifacts, approvals, checkpoints, memory.</p><i>docker-compose today</i></div></div></div></div><p class="note">Not needed for the pilot: a hosted vector DB, an embedding vendor, an egress proxy (the box has no network), a paid observability tool, a GitHub App, or Kubernetes. One VM with Docker runs our Postgres plus the Langfuse stack (see page 5).</p>
+<div class="foot">Trinet ADLC harness · 4 Dec 2026 (rev 2) · page 2 of 5</div>
+</section>
+<section class="page">
+<h1>3 · Memory management: what the agent remembers, where, and for how long</h1><p class="sub">Four layers. Each has its own store and its own size limit, so a long run never overflows the model context. Tables for each layer: page 5.</p>
+<svg viewBox="0 0 1016 404" width="1016" height="404" font-family="Helvetica, Arial, sans-serif"><defs>
+<marker id="a-grey" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#555"/></marker>
+<marker id="a-red" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#c2410c"/></marker>
+<marker id="a-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#2f54eb"/></marker>
+</defs><text x="0" y="14" text-anchor="start" font-size="12.5" fill="#1f1f1f" font-weight="700" >L1 · Context window (one model call)</text>
+<text x="0" y="30" text-anchor="start" font-size="9.5" fill="#666" font-weight="400" >Order matters for prompt caching: stable parts first, growing parts last. Target &lt;= 80k tokens a call.</text>
+<rect x="0" y="44" width="265" height="56" rx="7" fill="#e8f5ec" stroke="#237a46" stroke-width="1.5" />
+<text x="132.5" y="69.7" text-anchor="middle" font-size="12.5" font-weight="700" fill="#237a46">System prompt + tool schemas</text>
+<text x="132.5" y="84.5" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">+ bug-class module · static · cache 1 h</text>
+<rect x="265" y="44" width="290" height="56" rx="7" fill="#e8f5ec" stroke="#237a46" stroke-width="1.5" />
+<text x="410.0" y="69.7" text-anchor="middle" font-size="12.5" font-weight="700" fill="#237a46">Evidence pack (redacted, defanged)</text>
+<text x="410.0" y="84.5" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">per run · cache 5 min</text>
+<rect x="555" y="44" width="300" height="56" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="705.0" y="69.7" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Agent turns: tool calls + results</text>
+<text x="705.0" y="84.5" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">results redacted · grows each step · compacted</text>
+<rect x="855" y="44" width="161" height="56" rx="7" fill="#f4f4f1" stroke="#d6d6d0" stroke-width="1.3" />
+<text x="935.5" y="69.7" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Model output</text>
+<text x="935.5" y="84.5" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">max_tokens 4k</text>
+<line x1="555" y1="34" x2="555" y2="114" stroke="#2f54eb" stroke-width="1.6" stroke-dasharray="4,3"/>
+<text x="462" y="122" text-anchor="start" font-size="9.5" fill="#2f54eb" font-weight="700" >cache breakpoint: everything left of it is</text>
+<text x="462" y="134" text-anchor="start" font-size="9.5" fill="#2f54eb" font-weight="700" >billed at the cache-read price on every step</text>
+<rect x="0" y="230" width="330" height="166" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="165.0" y="275.45" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">L2 · Run state (one bug)</text>
+<text x="165.0" y="290.25" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">LangGraph state, a typed model:</text>
+<text x="165.0" y="304.35" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">ticket, triage, base_sha, evidence_ref,</text>
+<text x="165.0" y="318.45000000000005" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">root_cause, attempts[], cost_usd, outcome</text>
+<text x="165.0" y="332.55000000000007" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Checkpoint after every node (PostgresSaver)</text>
+<text x="165.0" y="346.6500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">thread_id = ticket key; resumes after a gate</text>
+<text x="165.0" y="360.7500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">or a crash. Holds IDs, not big blobs.</text>
+<rect x="372" y="230" width="300" height="166" rx="7" fill="#f4f4f1" stroke="#d6d6d0" stroke-width="1.3" />
+<text x="522.0" y="275.45" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">L3 · Artifacts (big blobs)</text>
+<text x="522.0" y="290.25" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Evidence pack, RCA markdown, diffs,</text>
+<text x="522.0" y="304.35" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">test logs, agent transcripts</text>
+<text x="522.0" y="318.45000000000005" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Rows in the artifacts table,</text>
+<text x="522.0" y="332.55000000000007" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">referenced from state by ID</text>
+<text x="522.0" y="346.6500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Keeps checkpoints small and fast</text>
+<text x="522.0" y="360.7500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Retention: 90 days, redacted only</text>
+<rect x="714" y="230" width="302" height="166" rx="7" fill="#e8f5ec" stroke="#237a46" stroke-width="1.5" />
+<text x="865.0" y="275.45" text-anchor="middle" font-size="12.5" font-weight="700" fill="#237a46">L4 · Long-term memory (all bugs)</text>
+<text x="865.0" y="290.25" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">LangGraph PostgresStore, namespace</text>
+<text x="865.0" y="304.35" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">(org, service). Pilot: match on error</text>
+<text x="865.0" y="318.45000000000005" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">signature, newest 3; pgvector later</text>
+<text x="865.0" y="332.55000000000007" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Past RCAs + fixes · service notes</text>
+<text x="865.0" y="346.6500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Written ONLY after a Gate 2 merge:</text>
+<text x="865.0" y="360.7500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">human-checked facts, never raw guesses</text>
+<path d="M330,313.0 L370,313.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<text x="351" y="307.0" text-anchor="middle" font-size="9.5" fill="#666" font-weight="400" font-style="italic">by ID</text>
+<path d="M672,313.0 L712,313.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<text x="693" y="307.0" text-anchor="middle" font-size="9.5" fill="#666" font-weight="400" font-style="italic">on merge</text>
+<path d="M150,230 L150,102" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<text x="158" y="180" text-anchor="start" font-size="9.5" fill="#666" font-weight="400" font-style="italic">state fields go into prompts</text>
+<path d="M865,230 L865,164 L410,164" fill="none" stroke="#555" stroke-width="1.3"/>
+<path d="M410,164 L410,102" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<text x="640" y="158" text-anchor="middle" font-size="9.5" fill="#666" font-weight="400" font-style="italic">top 3 similar past RCAs join the evidence pack</text></svg><div class="cols" style="grid-template-columns:repeat(4,1fr)"><div><h3>Inside the sandbox (design A)</h3><ul><li>The loop and every model call stay on the host; the box only runs fixed commands.</li><li>Repo profile (CLAUDE.md, or the service catalog) gives build, test and style rules.</li><li>Each new attempt starts fresh: fix plan + last failure summary, never the old transcript.</li></ul></div><div><h3>Compaction rules (L1)</h3><ul><li>Tool results capped at source: 50 hits, 300 lines, 100 log lines.</li><li>At 60k tokens of turns, older tool results become 2-line summaries.</li><li>File contents are re-read on demand, never kept in full history.</li></ul></div><div><h3>Retention and cleanup</h3><ul><li>Sandbox container and volume: deleted after every attempt.</li><li>Checkpoints: pruned 30 days after a run ends.</li><li>Artifacts: 90 days. Langfuse traces: 30 days.</li><li>Memory store: kept, redacted; a human can delete any entry.</li><li>Rejected RCAs: eval set only, never memory.</li></ul></div><div><h3>Why this design</h3><ul><li>Caching makes re-sent context about 20x cheaper per step.</li><li>Small state = fast checkpoints and easy resume after days at a gate.</li><li>Only human-approved outcomes become memory, so wrong RCAs do not teach the agent.</li></ul></div></div>
+<div class="foot">Trinet ADLC harness · 4 Dec 2026 (rev 2) · page 3 of 5</div>
+</section>
+<section class="page">
+<h1>4 · How Docker works in the fix stage (design A)</h1><p class="sub">Docker runs all the time on the VM. Each fix attempt gets a fresh container with no network; the agent loop stays on the host.</p>
+<svg viewBox="0 0 1016 352" width="1016" height="352" font-family="Helvetica, Arial, sans-serif"><defs>
+<marker id="a-grey" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#555"/></marker>
+<marker id="a-red" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#c2410c"/></marker>
+<marker id="a-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#2f54eb"/></marker>
+</defs><rect x="0" y="0" width="690" height="350" rx="10" fill="#f6f6f3" stroke="#deded8"/>
+<text x="16" y="22" text-anchor="start" font-size="11" fill="#555" font-weight="700" >Trinet VM (host)  ·  holds every token and the model API key; nothing secret goes into the box</text>
+<rect x="18" y="40" width="220" height="100" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="128.0" y="66.55" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Orchestrator</text>
+<text x="128.0" y="81.35" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">LangGraph + own agent loop</text>
+<text x="128.0" y="95.44999999999999" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">calls Claude directly (key in .env)</text>
+<text x="128.0" y="109.54999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Docker CLI / docker-py</text>
+<text x="128.0" y="123.64999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Jira, GitHub, Sentry tokens</text>
+<rect x="18" y="168" width="220" height="58" rx="7" fill="#f4f4f1" stroke="#d6d6d0" stroke-width="1.3" />
+<text x="128.0" y="194.7" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Mirror cache per repo</text>
+<text x="128.0" y="209.49999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">git fetch each run · history, blame</text>
+<rect x="18" y="244" width="220" height="52" rx="7" fill="#fff1e8" stroke="#c2410c" stroke-width="1.5" />
+<text x="128.0" y="267.7" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c2410c">Diff guard + gitleaks</text>
+<text x="128.0" y="282.5" text-anchor="middle" font-size="10.5" font-weight="400" fill="#c2410c">+ fail-to-pass · on host, not in box</text>
+<rect x="18" y="304" width="220" height="38" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="128.0" y="327.25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1f1f1f">git push (orchestrator)</text>
+<rect x="330" y="112" width="330" height="226" rx="7" fill="#fff" stroke="#2f54eb" stroke-width="2.2" />
+<text x="495.0" y="173.35" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2f54eb">Sandbox container</text>
+<text x="495.0" y="188.14999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">image: per service (app or assistant)</text>
+<text x="495.0" y="202.24999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">user 1000, no root, read-only root fs</text>
+<text x="495.0" y="216.34999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">--network none: no route anywhere</text>
+<text x="495.0" y="230.44999999999996" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">/work = worktree volume at target head</text>
+<text x="495.0" y="244.54999999999995" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">/tmp = 512 MB tmpfs</text>
+<text x="495.0" y="258.65" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">2 CPU · 4 GB · 256 pids · 20 min</text>
+<text x="495.0" y="272.75" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">runs only allow-listed commands:</text>
+<text x="495.0" y="286.85" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">jest, tsc, eslint · pytest, ruff</text>
+<path d="M238,90 L495,90 L495,110" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<text x="370" y="84" text-anchor="middle" font-size="9.5" fill="#666" font-weight="400" font-style="italic">docker exec (fixed argv): read, edit, rg, tests, lint</text>
+<path d="M128,140 L128,166" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<text x="136" y="158" text-anchor="start" font-size="9.5" fill="#666" font-weight="400" font-style="italic">worktree</text>
+<path d="M330,270 L240,270" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<text x="285" y="263" text-anchor="middle" font-size="9.5" fill="#666" font-weight="400" font-style="italic">diff + test JSON</text>
+<path d="M128,296 L128,302" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="740" y="40" width="276" height="58" rx="7" fill="#e8f5ec" stroke="#237a46" stroke-width="1.5" />
+<text x="878.0" y="66.7" text-anchor="middle" font-size="12.5" font-weight="700" fill="#237a46">Claude API</text>
+<text x="878.0" y="81.5" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">called by the host only</text>
+<path d="M238,62 L738,62" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<text x="560" y="56" text-anchor="middle" font-size="9.5" fill="#666" font-weight="400" font-style="italic">model calls: host → API, key never leaves the host</text>
+<rect x="740" y="128" width="276" height="70" rx="7" fill="#fff1e8" stroke="#c2410c" stroke-width="1.5" />
+<text x="878.0" y="153.4" text-anchor="middle" font-size="12" font-weight="700" fill="#c2410c">Blocked from the box</text>
+<text x="878.0" y="168.2" text-anchor="middle" font-size="10.5" font-weight="400" fill="#c2410c">Internet, Claude API, prod DB,</text>
+<text x="878.0" y="182.29999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#c2410c">Redis, Firestore, Sentry, ES: no route</text>
+<line x1="660" y1="200" x2="738" y2="165" stroke="#c2410c" stroke-width="1.6"/>
+<text x="700" y="196" text-anchor="middle" font-size="15" fill="#c2410c" font-weight="700" >X</text>
+<rect x="740" y="230" width="276" height="52" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="878.0" y="253.7" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">GitHub</text>
+<text x="878.0" y="268.5" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">draft PR only, pushed by the host</text>
+<path d="M238,323 L290,323 L290,345 L712,345 L712,256 L738,256" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/></svg><div class="cols" style="grid-template-columns:1.25fr 1fr 1.05fr">
+<div><h3>Lifecycle of one attempt</h3><ul>
+<li><b>1 Image:</b> one per service, built nightly FROM its CI image, deps pre-installed, pinned by digest.</li>
+<li><b>2 Workspace:</b> host makes a worktree of the target head from the mirror into a new volume. The Git token never enters the box.</li>
+<li><b>3 Baseline:</b> run the selected tests on unchanged code; tests already red are left out.</li>
+<li><b>4 Run:</b> the host loop calls Claude; each tool call is one <code>docker exec</code> with a fixed command from the catalog.</li>
+<li><b>5 Collect + guard:</b> host reads diff + test JSON, runs fail-to-pass, diff guard, gitleaks. Fail = next attempt (max 3).</li>
+<li><b>6 Destroy:</b> <code>docker rm -f</code> + volume rm in a <code>finally</code> block, even on crash; a daily sweep removes orphans.</li>
+</ul></div>
+<div><h3>Answers to common questions</h3><ul>
+<li><b>Where is the API key?</b> Only on the host. The box has no key and no network, so there is nothing to leak or proxy.</li>
+<li><b>Why not the Agent SDK in the box?</b> Design B needs an egress proxy to hold the key. Kept as the option if Trinet wants the SDK (decision 0002).</li>
+<li><b>Package installs?</b> At image build only. With no network, nothing installs at run time.</li>
+<li><b>Appium?</b> Never in the box; it runs in CI on the draft PR.</li>
+<li>Never mount docker.sock or host folders into the box.</li>
+</ul></div>
+<div><h3>docker (shape of the calls)</h3><pre>docker run -d --name adlc-&lt;run&gt;-&lt;n&gt;
+  --label adlc-run=&lt;run&gt;
+  --network none
+  --read-only --tmpfs /tmp:size=512m
+  --user 1000:1000 --cap-drop ALL
+  --security-opt no-new-privileges
+  --cpus 2 --memory 4g --pids-limit 256
+  -v adlc-&lt;run&gt;-&lt;n&gt;:/work
+  [--runtime runsc]   # gVisor, optional
+  adlc-sandbox-&lt;service&gt;@sha256:...  sleep 1200
+docker exec adlc-&lt;run&gt;-&lt;n&gt;
+  npx jest --findRelatedTests &lt;files&gt;</pre></div>
+</div>
+<div class="foot">Trinet ADLC harness · 4 Dec 2026 (rev 2) · page 4 of 5</div>
+</section>
+<section class="page">
+<h1>5 · Where every piece of data is stored</h1><p class="sub">One Postgres database for the harness (three groups of tables) and a separate Langfuse stack. Nothing else keeps data.</p>
+<div class="stores">
+<div class="store pg"><div class="shead">Postgres 16 · database <code>adlc</code> · our compose project</div>
+ <div class="tri">
+  <div><h4>Our tables · Alembic owns them</h4><p class="tiny">L3 + audit + cost. Every row has <code>org_id</code>.</p><table><tr><td><code>work_items</code></td><td>one row per Jira ticket; <code>graph_thread_id</code> = ticket key</td></tr><tr><td><code>runs</code></td><td>one row per stage attempt: model, tokens, USD, steps</td></tr><tr><td><code>artifacts</code></td><td>L3 blobs (redacted): evidence pack, RCA, diff, test log, transcript</td></tr><tr><td><code>approvals</code></td><td>Gate 1 / Gate 2 decision, who decided, comment</td></tr><tr><td><code>events</code></td><td>append-only audit + cost; <code>dedupe_key</code> stops double writes</td></tr><tr><td><code>agents</code></td><td>versioned prompts and allowed tools for triage, rca, fix</td></tr><tr><td><code>orgs, users</code></td><td>tenant and approvers</td></tr></table>
+  <p class="tiny">Add artifact kinds: <code>evidence_pack, rca, diff, test_log, transcript</code>.</p></div>
+  <div><h4>L2 · LangGraph checkpointer</h4><p class="tiny">Created by <code>PostgresSaver.setup()</code>; Alembic ignores them (step 1.3).</p><table><tr><td><code>checkpoints</code></td><td>one row per node per thread: small state (ids, not blobs)</td></tr><tr><td><code>checkpoint_blobs</code></td><td>bigger state values, stored once per version</td></tr><tr><td><code>checkpoint_writes</code></td><td>pending writes, so a crash mid-node can resume</td></tr><tr><td><code>checkpoint_migrations</code></td><td>schema version</td></tr></table>
+  <p class="tiny">Prune with the checkpointer API, not raw SQL: the 3 tables must stay in step.</p></div>
+  <div><h4>L4 · LangGraph store</h4><p class="tiny">Created by <code>PostgresStore.setup()</code> in the same database.</p><table><tr><td><code>store</code></td><td>namespace <code>(org, service)</code>, key, value JSONB: RCA + fix summary, signature</td></tr><tr><td><code>store_migrations</code></td><td>schema version</td></tr><tr><td><code>store_vectors</code></td><td>only after the pgvector index is turned on (later)</td></tr></table></div>
+ </div></div>
+<div class="side">
+ <div class="store lfs"><div class="shead">Langfuse v3 · its own compose project</div><p class="tiny">Separate databases from <code>adlc</code>. Redacted text only. Traces kept 30 days.</p><table><tr><td><code>Postgres (db langfuse)</code></td><td>users, projects, API keys, prompts</td></tr><tr><td><code>ClickHouse</code></td><td>traces, spans, tokens and USD per step</td></tr><tr><td><code>Redis / Valkey</code></td><td>ingest job queue</td></tr><tr><td><code>MinIO (S3)</code></td><td>raw trace events before ingest</td></tr></table></div>
+ <div class="store tmp"><div class="shead">Never stored</div><ul>
+  <li>L1 context: lives only inside one API call (zero retention asked in step 11.0).</li>
+  <li>Sandbox container + volume: deleted after every attempt.</li>
+  <li>Mirror cache: code only, refreshed each run.</li>
+  <li>Jira, GitHub, Sentry, ES stay the source of truth; we keep ids and links.</li></ul></div>
+</div></div>
+<div class="bottom"><div class="flow"><h3>What gets written during one bug</h3><ol>
+<li><b>Claim</b> → <code>work_items</code> + <code>runs</code> + <code>events</code></li>
+<li><b>Every node</b> → <code>checkpoints</code> (+ blobs, writes)</li>
+<li><b>Evidence, RCA, diff, tests</b> → <code>artifacts</code>; only the id goes into state</li>
+<li><b>Every model call</b> → <code>events</code> (tokens, USD) + a Langfuse span</li>
+<li><b>Gate 1 / Gate 2</b> → <code>approvals</code></li>
+<li><b>Merged</b> → one <code>store</code> row in <code>(org, service)</code></li>
+<li><b>Next similar bug</b> → <code>store.search(ns, filter=signature, limit=3)</code> → evidence pack</li>
+<li><b>Daily job</b> → prune checkpoints 30 d, artifacts 90 d; sweep orphan boxes</li>
+</ol></div>
+<div class="ret"><h3>How long each thing is kept</h3><table>
+<tr><td>Checkpoints</td><td>30 days after the run ends</td></tr>
+<tr><td>Artifacts</td><td>90 days, redacted only</td></tr>
+<tr><td>runs, events, approvals</td><td>kept: audit trail and cost history</td></tr>
+<tr><td>L4 store</td><td>kept until a human deletes the entry</td></tr>
+<tr><td>Langfuse traces</td><td>30 days</td></tr>
+<tr><td>Sandbox box + volume</td><td>minutes: one attempt</td></tr>
+</table></div></div>
+<div class="foot">Trinet ADLC harness · 4 Dec 2026 (rev 2) · page 5 of 5</div>
+</section>
+</body></html>

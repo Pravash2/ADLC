@@ -1,0 +1,356 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Trinet ADLC local demo diagrams</title><style>
+@page { size: 297mm 210mm; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Helvetica, Arial, sans-serif; color: #1f1f1f; }
+.page { width: 297mm; height: 210mm; padding: 11mm 14mm 0; position: relative; page-break-after: always; overflow: hidden; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+.sub { color: #666; font-size: 12px; margin: 0 0 14px; }
+.foot { position: absolute; right: 14mm; bottom: 7mm; font-size: 10px; color: #777; }
+.cols { display: grid; gap: 22px; margin-top: 8px; }
+.cols h3 { font-size: 12.5px; margin: 0 0 5px; }
+.cols ul { margin: 0; padding-left: 14px; }
+.cols li { font-size: 10px; line-height: 1.35; margin-bottom: 3px; color: #333; }
+code { font-family: Menlo, Consolas, monospace; font-size: 0.92em; }
+pre { font-family: Menlo, Consolas, monospace; font-size: 9px; line-height: 1.45; margin: 0; color: #333; white-space: pre-wrap; }
+.tools .heads, .tools .bodies { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; }
+.colhead { background: #1c1c1c; color: #fff; font-weight: 700; font-size: 12.5px; text-align: center; padding: 9px 4px; border-radius: 5px; margin-bottom: 10px; }
+.colbody { display: flex; flex-direction: column; gap: 8px; }
+.card { border: 1px solid #d4d4d4; border-radius: 6px; padding: 7px 9px 8px; }
+.card b { display: block; font-size: 11px; margin: 5px 0 3px; }
+.card p { margin: 0 0 3px; font-size: 9.5px; line-height: 1.3; color: #333; }
+.card i { font-size: 9px; color: #777; }
+.pill { font-size: 8px; font-weight: 700; padding: 2px 5px; border-radius: 3px; letter-spacing: .3px; }
+.pill.new { background: #e6ecff; color: #2f54eb; }
+.pill.repo { background: #e3f3e8; color: #237a46; }
+.pill.opt { background: #eee; color: #666; }
+.pill.chg { background: #fdeee3; color: #c2410c; }
+.note { position: absolute; bottom: 15mm; left: 14mm; right: 14mm; font-size: 10px; color: #444; margin: 0; }
+.stores { display: grid; grid-template-columns: 2.15fr 1fr; gap: 12px; }
+.store { border-radius: 8px; padding: 8px 10px 8px; }
+.store.pg { border: 1.6px solid #237a46; background: #f7fbf8; }
+.store.lfs { border: 1.3px solid #b9b9b9; background: #fff; margin-bottom: 10px; }
+.store.tmp { border: 1.3px dashed #c2410c; background: #fff; }
+.shead { font-weight: 700; font-size: 12.5px; margin-bottom: 6px; }
+.store.pg .shead { color: #237a46; }
+.tri { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 10px; }
+.tri h4 { font-size: 11px; margin: 0 0 2px; }
+.tiny { font-size: 9.5px; color: #666; margin: 0 0 4px; line-height: 1.3; }
+table { border-collapse: collapse; width: 100%; margin-bottom: 4px; }
+td { font-size: 9.6px; padding: 3px 4px; border-top: 1px solid #e2e2e2; vertical-align: top; line-height: 1.3; color: #333; }
+td:first-child { white-space: nowrap; font-weight: 600; color: #1f1f1f; }
+.store.tmp ul { margin: 0; padding-left: 14px; }
+.store.tmp li { font-size: 9.5px; line-height: 1.35; margin-bottom: 2px; }
+.bottom { display: grid; grid-template-columns: 2.15fr 1fr; gap: 12px; margin-top: 14px; }
+.ret h3 { font-size: 12.5px; margin: 0 0 6px; }
+.ret td { font-size: 10px; }
+.flow h3 { font-size: 12.5px; margin: 0 0 6px; }
+.flow ol { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 18px; margin: 0; padding-left: 16px; }
+.flow li { font-size: 10.5px; line-height: 1.4; margin-bottom: 3px; }
+
+.runsheet { display: grid; grid-template-columns: 1fr 1.15fr; gap: 26px; }
+h3.sec { font-size: 12.5px; margin: 0 0 6px; }
+.weeks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.wk { border: 1px solid #d4d4d4; border-radius: 7px; padding: 8px 10px; }
+.wk h3 { font-size: 11.5px; margin: 0 0 4px; color: #2f54eb; }
+.wk ul, ul.fb { margin: 0; padding-left: 14px; }
+.wk li { font-size: 9.8px; line-height: 1.35; margin-bottom: 3px; }
+ul.fb li { font-size: 10.3px; line-height: 1.4; margin-bottom: 4px; }
+table.script td { font-size: 10.3px; padding: 5px 6px; line-height: 1.35; }
+table.script td.t { font-weight: 700; color: #2f54eb; white-space: nowrap; width: 46px; }
+</style></head><body>
+<section class="page">
+<h1>1 · Demo flow: one bug on one Mac</h1><p class="sub">Local mode: the agent does the work, you carry the results to Jira and GitHub. Same graph, same gates, same caps ($2.05 a run).</p>
+<svg viewBox="0 0 1016 504" width="1016" height="504" font-family="Helvetica, Arial, sans-serif"><defs>
+<marker id="a-grey" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#555"/></marker>
+<marker id="a-red" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#c2410c"/></marker>
+<marker id="a-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#2f54eb"/></marker>
+</defs><defs><marker id="a-human" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#7a3fb8"/></marker></defs>
+<rect x="0.0" y="92" width="180" height="86" rx="7" fill="#f4edfb" stroke="#7a3fb8" stroke-width="1.5" stroke-dasharray="6,3"/>
+<text x="90.0" y="119.6" text-anchor="middle" font-size="12" font-weight="700" fill="#7a3fb8">You: export the ticket</text>
+<text x="90.0" y="133.7" text-anchor="middle" font-size="10.2" font-weight="400" fill="#666">Jira page → Export → XML</text>
+<text x="90.0" y="147.79999999999998" text-anchor="middle" font-size="10.2" font-weight="400" fill="#666">(a normal user action)</text>
+<text x="90.0" y="161.89999999999998" text-anchor="middle" font-size="10.2" font-weight="400" fill="#666">no token, no cookies</text>
+<rect x="209.0" y="92" width="180" height="86" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="299.0" y="118.6" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Import</text>
+<text x="299.0" y="133.39999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">adlc import MOB-123.xml</text>
+<text x="299.0" y="147.49999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">work item + run row</text>
+<text x="299.0" y="161.59999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">description redacted</text>
+<rect x="214.0" y="33" width="170" height="29" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="299.0" y="50.75000000000001" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">bad file: error, nothing saved</text>
+<path d="M299.0,92 L299.0,64" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<rect x="418.0" y="92" width="180" height="86" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="508.0" y="118.6" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Triage · Haiku</text>
+<text x="508.0" y="133.39999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">via Bedrock (AWS profile)</text>
+<text x="508.0" y="147.49999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">bug class, service</text>
+<text x="508.0" y="161.59999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">duplicate check</text>
+<rect x="423.0" y="20" width="170" height="42" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="508.0" y="37.7" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">not code, native, visual:</text>
+<text x="508.0" y="50.800000000000004" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">hand back</text>
+<path d="M508.0,92 L508.0,64" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<rect x="627.0" y="92" width="180" height="86" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="717.0" y="111.55" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Evidence pack</text>
+<text x="717.0" y="126.35000000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Sentry event (app)</text>
+<text x="717.0" y="140.45" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">ES logs (assistant)</text>
+<text x="717.0" y="154.54999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">git log/blame: local clone</text>
+<text x="717.0" y="168.64999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">PII + secrets redact</text>
+<rect x="632.0" y="20" width="170" height="42" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="717.0" y="37.7" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">minified frames or</text>
+<text x="717.0" y="50.800000000000004" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">too little data: needs-info</text>
+<path d="M717.0,92 L717.0,64" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<rect x="836.0" y="92" width="180" height="86" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="926.0" y="118.6" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Root cause · Sonnet</text>
+<text x="926.0" y="133.39999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">via Bedrock, &lt;=15 steps</text>
+<text x="926.0" y="147.49999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">+ top 3 past fixes (memory)</text>
+<text x="926.0" y="161.59999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">grounding checks</text>
+<rect x="841.0" y="20" width="170" height="42" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="926.0" y="37.7" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">low confidence:</text>
+<text x="926.0" y="50.800000000000004" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">RCA only</text>
+<path d="M926.0,92 L926.0,64" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<path d="M180.0,135.0 L208.0,135.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<path d="M389.0,135.0 L417.0,135.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<path d="M598.0,135.0 L626.0,135.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<path d="M807.0,135.0 L835.0,135.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="0.0" y="304" width="150" height="80" rx="7" fill="#eef2ff" stroke="#2f54eb" stroke-width="2.2" />
+<text x="75.0" y="327.35" text-anchor="middle" font-size="12" font-weight="700" fill="#2f54eb">Gate 2 · merge</text>
+<text x="75.0" y="342.15000000000003" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">adlc merge MOB-123</text>
+<text x="75.0" y="356.25000000000006" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">writes 1 memory row</text>
+<text x="75.0" y="370.3500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">(real use: you push)</text>
+<path d="M75.0,384 L75.0,426" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<rect x="0.0" y="428" width="150" height="29" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="75.0" y="445.75" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">closed: end, no memory</text>
+<rect x="173.2" y="304" width="150" height="80" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="248.2" y="327.35" text-anchor="middle" font-size="12" font-weight="700" fill="#1f1f1f">Local PR</text>
+<text x="248.2" y="342.15000000000003" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">worktree branch</text>
+<text x="248.2" y="356.25000000000006" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">adlc/MOB-123-slug</text>
+<text x="248.2" y="370.3500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">prs/MOB-123.md + .patch</text>
+<path d="M173.2,344.0 L151.0,344.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="346.4" y="304" width="150" height="80" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="421.4" y="327.35" text-anchor="middle" font-size="12" font-weight="700" fill="#1f1f1f">Validate</text>
+<text x="421.4" y="342.15000000000003" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">baseline + fail-to-pass</text>
+<text x="421.4" y="356.25000000000006" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">jest, tsc · pytest, ruff</text>
+<text x="421.4" y="370.3500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">diff guard, gitleaks</text>
+<path d="M346.4,344.0 L324.2,344.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="519.5999999999999" y="304" width="150" height="80" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="594.5999999999999" y="327.35" text-anchor="middle" font-size="12" font-weight="700" fill="#1f1f1f">Fix · own loop</text>
+<text x="594.5999999999999" y="342.15000000000003" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">model on host (Bedrock)</text>
+<text x="594.5999999999999" y="356.25000000000006" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Docker box, no network</text>
+<text x="594.5999999999999" y="370.3500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">&lt;=25 steps x 3 attempts</text>
+<path d="M519.5999999999999,344.0 L497.3999999999999,344.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<path d="M619.5999999999999,384 L619.5999999999999,426" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<rect x="519.5999999999999" y="428" width="150" height="42" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="594.5999999999999" y="445.7" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">3 attempts or cap:</text>
+<text x="594.5999999999999" y="458.8" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">could-not-fix</text>
+<rect x="692.8" y="304" width="150" height="80" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="767.8" y="327.35" text-anchor="middle" font-size="12" font-weight="700" fill="#1f1f1f">Drift check</text>
+<text x="767.8" y="342.15000000000003" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">local clone head vs</text>
+<text x="767.8" y="356.25000000000006" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">the crash&#x27;s release tag</text>
+<text x="767.8" y="370.3500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">re-ground if changed</text>
+<path d="M692.8,344.0 L670.5999999999999,344.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<path d="M767.8,384 L767.8,426" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<rect x="692.8" y="428" width="150" height="29" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="767.8" y="445.75" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">code-moved</text>
+<rect x="866.0" y="304" width="150" height="80" rx="7" fill="#eef2ff" stroke="#2f54eb" stroke-width="2.2" />
+<text x="941.0" y="327.35" text-anchor="middle" font-size="12" font-weight="700" fill="#2f54eb">Gate 1 · RCA</text>
+<text x="941.0" y="342.15000000000003" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">you read the RCA</text>
+<text x="941.0" y="356.25000000000006" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">adlc approve MOB-123</text>
+<text x="941.0" y="370.3500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">or the dashboard</text>
+<path d="M866.0,344.0 L843.8,344.0" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<path d="M941.0,384 L941.0,426" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#a-red)"/>
+<rect x="866.0" y="428" width="150" height="29" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="941.0" y="445.75" text-anchor="middle" font-size="9.5" font-weight="400" fill="#666">adlc reject: end</text>
+<path d="M401.4,384 L401.4,408 L569.5999999999999,408" fill="none" stroke="#c2410c" stroke-width="1.4"/>
+<path d="M569.5999999999999,408 L569.5999999999999,386" fill="none" stroke="#c2410c" stroke-width="1.4"  marker-end="url(#a-red)"/>
+<text x="485.49999999999994" y="403" text-anchor="middle" font-size="9.5" fill="#666" font-weight="400" font-style="italic">fail: next attempt</text>
+<path d="M985,178 L985,303" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<text x="977" y="222" text-anchor="end" font-size="9.5" fill="#666" font-weight="400" font-style="italic">RCA on screen</text>
+<rect x="700" y="222" width="180" height="50" rx="7" fill="#f4edfb" stroke="#7a3fb8" stroke-width="1.5" stroke-dasharray="6,3"/>
+<text x="790.0" y="245.7" text-anchor="middle" font-size="12" font-weight="700" fill="#7a3fb8">You: paste in Jira</text>
+<text x="790.0" y="259.8" text-anchor="middle" font-size="10.2" font-weight="400" fill="#666">out/MOB-123/jira-comment.md</text>
+<path d="M866.0,178 L866.0,205 L790,205 L790,220" fill="none" stroke="#7a3fb8" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#a-human)"/>
+<rect x="173.2" y="428" width="150" height="46" rx="7" fill="#f4edfb" stroke="#7a3fb8" stroke-width="1.5" stroke-dasharray="6,3"/>
+<text x="248.2" y="449.7" text-anchor="middle" font-size="12" font-weight="700" fill="#7a3fb8">You: push later</text>
+<text x="248.2" y="463.8" text-anchor="middle" font-size="10.2" font-weight="400" fill="#666">optional, your own git</text>
+<path d="M248.2,384 L248.2,426" fill="none" stroke="#7a3fb8" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#a-human)"/>
+<rect x="0" y="486" width="22" height="13" rx="3" fill="#eef2ff" stroke="#2f54eb" stroke-width="2"/>
+<text x="30" y="496.5" text-anchor="start" font-size="9.5" fill="#444" font-weight="400" >human gate (CLI or dashboard)</text>
+<rect x="210" y="486" width="22" height="13" rx="3" fill="#f4edfb" stroke="#7a3fb8" stroke-dasharray="4,2"/>
+<text x="240" y="496.5" text-anchor="start" font-size="9.5" fill="#444" font-weight="400" >you do it by hand: the tool never touches Jira or GitHub</text>
+<rect x="560" y="486" width="22" height="13" rx="3" fill="#fff" stroke="#c2410c" stroke-dasharray="4,2"/>
+<text x="590" y="496.5" text-anchor="start" font-size="9.5" fill="#444" font-weight="400" >clean exit: comment draft written, run closed</text></svg><div class="cols" style="grid-template-columns:repeat(3,1fr)"><div><h3>Real in the demo</h3><ul><li>Claude Sonnet and Haiku through your Bedrock account.</li><li>Sentry events and Elasticsearch logs (read-only keys).</li><li>Both repos from your local git clones.</li><li>Docker sandbox, Postgres, Langfuse and memory on the Mac.</li></ul></div><div><h3>Local stand-ins (until tokens arrive)</h3><ul><li>Jira API → exported ticket file + comment draft you paste.</li><li>GitHub API → worktree branch + PR markdown you can push.</li><li>Gates → <code>adlc approve</code> / <code>adlc merge</code> or the dashboard.</li><li>Same code later swaps in the Jira DC and GitHub adapters.</li></ul></div><div><h3>Never in the demo</h3><ul><li>No Jira cookies, no personal tokens in the tool.</li><li>No push, merge or Jira write by the tool.</li><li>No PII or secrets in any model call.</li><li>No keys on screen: they live in <code>.env</code> and the AWS profile.</li></ul></div></div>
+<div class="foot">Trinet ADLC harness · local demo mode · 4 Dec 2026 · page 1 of 4</div>
+</section>
+<section class="page">
+<h1>2 · What runs on the Mac</h1><p class="sub">Everything is local except three read or model calls. Jira and GitHub are never called by the tool in local mode.</p>
+<svg viewBox="0 0 1016 432" width="1016" height="432" font-family="Helvetica, Arial, sans-serif"><defs>
+<marker id="a-grey" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#555"/></marker>
+<marker id="a-red" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#c2410c"/></marker>
+<marker id="a-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#2f54eb"/></marker>
+</defs><rect x="0" y="0" width="720" height="430" rx="10" fill="#f6f6f3" stroke="#deded8"/>
+<text x="16" y="22" text-anchor="start" font-size="11" fill="#555" font-weight="700" >Your Mac (or the client Mac) · keys stay in the AWS profile and .env</text>
+<rect x="18" y="40" width="230" height="112" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="133.0" y="72.55" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">adlc CLI (uv run adlc ...)</text>
+<text x="133.0" y="87.35" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">LangGraph + own agent loop</text>
+<text x="133.0" y="101.44999999999999" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Bedrock client (AWS_PROFILE)</text>
+<text x="133.0" y="115.54999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Sentry + ES clients (.env)</text>
+<text x="133.0" y="129.64999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Docker CLI</text>
+<rect x="18" y="172" width="230" height="96" rx="7" fill="#f4f4f1" stroke="#d6d6d0" stroke-width="1.3" />
+<text x="133.0" y="196.55" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Local git clones</text>
+<text x="133.0" y="211.35" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">mobile-app (React Native)</text>
+<text x="133.0" y="225.45" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">trinet-assistant (Python)</text>
+<text x="133.0" y="239.54999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">worktrees in ~/.adlc/worktrees</text>
+<text x="133.0" y="253.64999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">your working copy untouched</text>
+<rect x="18" y="288" width="230" height="60" rx="7" fill="#f4f4f1" stroke="#d6d6d0" stroke-width="1.3" />
+<text x="133.0" y="315.7" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">out/ and prs/ folders</text>
+<text x="133.0" y="330.5" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">jira-comment.md · PR .md + .patch</text>
+<rect x="18" y="362" width="230" height="56" rx="7" fill="#fff1e8" stroke="#c2410c" stroke-width="1.5" />
+<text x="133.0" y="387.7" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c2410c">Diff guard + gitleaks</text>
+<text x="133.0" y="402.5" text-anchor="middle" font-size="10.5" font-weight="400" fill="#c2410c">+ fail-to-pass · on the Mac</text>
+<rect x="272" y="40" width="432" height="378" rx="9" fill="#fff" stroke="#c9c9c3" stroke-dasharray="4,3"/>
+<text x="284" y="58" text-anchor="start" font-size="10.5" fill="#555" font-weight="700" >Docker Desktop (give it 8 GB+ RAM; images pulled in advance)</text>
+<rect x="286" y="70" width="200" height="132" rx="7" fill="#e8f5ec" stroke="#237a46" stroke-width="1.5" />
+<text x="386.0" y="105.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#237a46">compose: adlc</text>
+<text x="386.0" y="120.3" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Postgres 16 · database adlc</text>
+<text x="386.0" y="134.39999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">our tables (runs, artifacts...)</text>
+<text x="386.0" y="148.49999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">checkpoints (L2)</text>
+<text x="386.0" y="162.59999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">store: memory (L4)</text>
+<text x="386.0" y="176.69999999999996" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">port 5434</text>
+<rect x="498" y="70" width="194" height="132" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="595.0" y="105.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">compose: langfuse</text>
+<text x="595.0" y="120.3" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">web + worker</text>
+<text x="595.0" y="134.39999999999998" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">own Postgres db</text>
+<text x="595.0" y="148.49999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">ClickHouse · Redis · MinIO</text>
+<text x="595.0" y="162.59999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">UI: localhost:3000</text>
+<text x="595.0" y="176.69999999999996" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">traces kept 30 days</text>
+<rect x="286" y="218" width="406" height="190" rx="7" fill="#fff" stroke="#2f54eb" stroke-width="2.2" />
+<text x="489.0" y="275.45" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2f54eb">Sandbox container (one per fix attempt)</text>
+<text x="489.0" y="290.25" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">image: adlc-sandbox-mobile or adlc-sandbox-assistant (by digest)</text>
+<text x="489.0" y="304.35" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">--network none · user 1000 · read-only root · /tmp 512 MB</text>
+<text x="489.0" y="318.45000000000005" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">2 CPU · 4 GB · 256 pids · 20 min wall clock</text>
+<text x="489.0" y="332.55000000000007" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">/work = worktree volume · deleted after the attempt</text>
+<text x="489.0" y="346.6500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">runs only: jest, tsc, eslint · pytest, ruff, rg</text>
+<text x="489.0" y="360.7500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">no keys, no internet, no route to Bedrock, Sentry or ES</text>
+<path d="M248,96 L284,96" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<path d="M248,300 L284,300" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<text x="266" y="292" text-anchor="middle" font-size="9.5" fill="#666" font-weight="400" font-style="italic">exec</text>
+<path d="M248,220 L284,250" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="760" y="40" width="256" height="62" rx="7" fill="#e8f5ec" stroke="#237a46" stroke-width="1.5" />
+<text x="888.0" y="61.650000000000006" text-anchor="middle" font-size="12.5" font-weight="700" fill="#237a46">Amazon Bedrock</text>
+<text x="888.0" y="76.45" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">Sonnet + Haiku · your region</text>
+<text x="888.0" y="90.55" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">invoke-only IAM permission</text>
+<rect x="760" y="118" width="256" height="56" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="888.0" y="143.7" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Sentry API</text>
+<text x="888.0" y="158.49999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">read-only: event + project</text>
+<rect x="760" y="190" width="256" height="56" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="888.0" y="215.7" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Elasticsearch</text>
+<text x="888.0" y="230.49999999999997" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">read-only: assistant index</text>
+<rect x="760" y="268" width="256" height="62" rx="7" fill="#f4f4f1" stroke="#d6d6d0" stroke-width="1.3" />
+<text x="888.0" y="289.65" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1f1f">Jira and GitHub</text>
+<text x="888.0" y="304.45" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">not called by the tool</text>
+<text x="888.0" y="318.55" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">you paste and push by hand</text>
+<rect x="760" y="350" width="256" height="68" rx="7" fill="#fff1e8" stroke="#c2410c" stroke-width="1.5" />
+<text x="888.0" y="374.4" text-anchor="middle" font-size="12" font-weight="700" fill="#c2410c">Blocked from the box</text>
+<text x="888.0" y="389.2" text-anchor="middle" font-size="10.5" font-weight="400" fill="#c2410c">internet, Bedrock, Sentry, ES,</text>
+<text x="888.0" y="403.3" text-anchor="middle" font-size="10.5" font-weight="400" fill="#c2410c">prod DBs: --network none</text>
+<path d="M210,40 L210,31 L740,31 L740,218" fill="none" stroke="#555" stroke-width="1.3"/>
+<path d="M740,71 L758,71" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<path d="M740,146 L758,146" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<path d="M740,218 L758,218" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<text x="735" y="27" text-anchor="end" font-size="9.5" fill="#666" font-weight="400" font-style="italic">API calls, from the host only</text>
+<line x1="692" y1="390" x2="758" y2="384" stroke="#c2410c" stroke-width="1.6"/>
+<text x="726" y="403" text-anchor="middle" font-size="15" fill="#c2410c" font-weight="700" >X</text></svg><div class="cols" style="grid-template-columns:repeat(3,1fr)"><div><h3>Start it (from v2/)</h3><ul><li><code>aws sso login --profile adlc-demo</code></li><li><code>docker compose -f infra/docker-compose.yml up -d --wait</code></li><li><code>docker compose -f infra/langfuse/docker-compose.yml up -d</code></li><li><code>uv run alembic upgrade head</code>, then <code>uv run adlc doctor</code></li></ul></div><div><h3>adlc doctor checks</h3><ul><li>Bedrock answers for both model IDs; prices set for your region.</li><li>Sentry and ES keys work and are read-only.</li><li>Both sandbox images exist locally; Docker has enough memory.</li><li>Both repos are clean git clones at a known commit.</li></ul></div><div><h3>Where you can show data</h3><ul><li>Langfuse UI: each stage with tokens and USD.</li><li><code>adlc status MOB-123</code>: stages, cost, gates.</li><li><code>adlc memory list</code>: the saved past fixes.</li><li><code>out/</code> and <code>prs/</code>: the drafts you carry to Jira and GitHub.</li></ul></div></div>
+<div class="foot">Trinet ADLC harness · local demo mode · 4 Dec 2026 · page 2 of 4</div>
+</section>
+<section class="page">
+<h1>3 · The memory moment: it learns from approved fixes</h1><p class="sub">Bug A is fixed and merged before the demo. Bug B, a similar bug, runs live and finds bug A's fix through memory.</p>
+<svg viewBox="0 0 1016 318" width="1016" height="318" font-family="Helvetica, Arial, sans-serif"><defs>
+<marker id="a-grey" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#555"/></marker>
+<marker id="a-red" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#c2410c"/></marker>
+<marker id="a-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#2f54eb"/></marker>
+</defs><text x="0" y="14" text-anchor="start" font-size="12.5" fill="#1f1f1f" font-weight="700" >Before the demo: bug A</text>
+<text x="0" y="214" text-anchor="start" font-size="12.5" fill="#1f1f1f" font-weight="700" >Live in the demo: bug B (similar)</text>
+<rect x="0" y="30" width="150" height="66" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="75.0" y="53.15" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1f1f1f">MOB-412 (bug A)</text>
+<text x="75.0" y="67.95" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">crash in Header.tsx</text>
+<text x="75.0" y="82.05" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">on deep links</text>
+<rect x="168" y="30" width="150" height="66" rx="7" fill="#eef2ff" stroke="#2f54eb" stroke-width="2.2" />
+<text x="243.0" y="60.2" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2f54eb">RCA + Gate 1</text>
+<text x="243.0" y="75.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">approved by you</text>
+<path d="M150,63 L167,63" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="336" y="30" width="150" height="66" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="411.0" y="60.2" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1f1f1f">Fix + local PR</text>
+<text x="411.0" y="75.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">test + guard green</text>
+<path d="M318,63 L335,63" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="504" y="30" width="150" height="66" rx="7" fill="#eef2ff" stroke="#2f54eb" stroke-width="2.2" />
+<text x="579.0" y="60.2" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2f54eb">adlc merge</text>
+<text x="579.0" y="75.0" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">Gate 2 passed</text>
+<path d="M486,63 L503,63" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="690" y="22" width="326" height="168" rx="7" fill="#e8f5ec" stroke="#237a46" stroke-width="1.5" />
+<text x="702" y="40" text-anchor="start" font-size="11" fill="#237a46" font-weight="700" >store row (L4 memory), written on merge</text>
+<text x="702" y="58.0" font-size="9.6" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="600">namespace</text>
+<text x="806" y="58.0" font-size="9.6" font-family="Menlo, monospace" fill="#333">(&quot;trinet&quot;, &quot;mobile-app&quot;)</text>
+<text x="702" y="72.5" font-size="9.6" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="600">key</text>
+<text x="806" y="72.5" font-size="9.6" font-family="Menlo, monospace" fill="#333">&quot;MOB-412&quot;</text>
+<text x="702" y="87.0" font-size="9.6" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="600">files</text>
+<text x="806" y="87.0" font-size="9.6" font-family="Menlo, monospace" fill="#333">[&quot;src/components/Header.tsx&quot;]</text>
+<text x="702" y="101.5" font-size="9.6" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="600">symbols</text>
+<text x="806" y="101.5" font-size="9.6" font-family="Menlo, monospace" fill="#333">[&quot;Header&quot;, &quot;useScreenTitle&quot;]</text>
+<text x="702" y="116.0" font-size="9.6" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="600">error_signature</text>
+<text x="806" y="116.0" font-size="9.6" font-family="Menlo, monospace" fill="#333">&quot;TypeError ... title @ Header.tsx&quot;</text>
+<text x="702" y="130.5" font-size="9.6" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="600">bug_class</text>
+<text x="806" y="130.5" font-size="9.6" font-family="Menlo, monospace" fill="#333">&quot;null_handling&quot;</text>
+<text x="702" y="145.0" font-size="9.6" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="600">root_cause</text>
+<text x="806" y="145.0" font-size="9.6" font-family="Menlo, monospace" fill="#333">&quot;reads route.params before load&quot;</text>
+<text x="702" y="159.5" font-size="9.6" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="600">fix_summary</text>
+<text x="806" y="159.5" font-size="9.6" font-family="Menlo, monospace" fill="#333">&quot;default title; guard params&quot;</text>
+<text x="702" y="174.0" font-size="9.6" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="600">lesson</text>
+<text x="806" y="174.0" font-size="9.6" font-family="Menlo, monospace" fill="#333">&quot;Header assumes params exist&quot;</text>
+<path d="M654,63 L688,63" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="0" y="230" width="186" height="80" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="93.0" y="260.4" text-anchor="middle" font-size="12" font-weight="700" fill="#1f1f1f">MOB-468 (bug B)</text>
+<text x="93.0" y="275.2" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">new crash, other error,</text>
+<text x="93.0" y="289.3" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">stack shows Header.tsx</text>
+<rect x="206" y="230" width="186" height="80" rx="7" fill="#e8f5ec" stroke="#237a46" stroke-width="1.5" />
+<text x="299.0" y="253.35000000000002" text-anchor="middle" font-size="12" font-weight="700" fill="#237a46">Memory search</text>
+<text x="299.0" y="268.15000000000003" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">same signature? no</text>
+<text x="299.0" y="282.25000000000006" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">same file? YES → MOB-412</text>
+<text x="299.0" y="296.3500000000001" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">same bug class? yes</text>
+<path d="M186,270 L205,270" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="412" y="230" width="186" height="80" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="505.0" y="260.4" text-anchor="middle" font-size="12" font-weight="700" fill="#1f1f1f">RCA · Sonnet</text>
+<text x="505.0" y="275.2" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">evidence + past fix hint</text>
+<text x="505.0" y="289.3" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">checked against today&#x27;s code</text>
+<path d="M392,270 L411,270" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="618" y="230" width="186" height="80" rx="7" fill="#fff" stroke="#b9b9b9" stroke-width="1.3" />
+<text x="711.0" y="260.4" text-anchor="middle" font-size="12" font-weight="700" fill="#1f1f1f">RCA comment draft</text>
+<text x="711.0" y="275.2" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">&quot;Related past fix: MOB-412&quot;</text>
+<text x="711.0" y="289.3" text-anchor="middle" font-size="10.5" font-weight="400" fill="#666">lesson reused, cause confirmed</text>
+<path d="M598,270 L617,270" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<rect x="824" y="230" width="186" height="80" rx="7" fill="#eef2ff" stroke="#2f54eb" stroke-width="2.2" />
+<text x="917.0" y="260.4" text-anchor="middle" font-size="12" font-weight="700" fill="#2f54eb">Gate 1</text>
+<text x="917.0" y="275.2" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">you see why the agent</text>
+<text x="917.0" y="289.3" text-anchor="middle" font-size="10.5" font-weight="400" fill="#2f54eb">suggests this fix</text>
+<path d="M804,270 L823,270" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<path d="M850,190 L850,205 L300,205 L300,228" fill="none" stroke="#555" stroke-width="1.3"  marker-end="url(#a-grey)"/>
+<text x="575" y="200" text-anchor="middle" font-size="9.5" fill="#666" font-weight="400" font-style="italic">match: error signature  &gt;  files ∩ stack files  &gt;  bug class · newest first · top 3</text></svg><div class="cols" style="grid-template-columns:repeat(3,1fr)"><div><h3>How a match is ranked</h3><ul><li>Same error signature: strongest (the same bug came back).</li><li>Same file or symbol in the new stack trace: catches similar bugs like the header case.</li><li>Same bug class in the same app: weak hint only.</li><li>No embeddings in the demo: cheap, predictable, easy to test.</li></ul></div><div><h3>Safety rules</h3><ul><li>Only merged fixes become memory; rejected or closed runs write nothing.</li><li>Memory is a hint: grounding still checks every claim against today's code.</li><li>The fix agent sees a past fix only if the approved RCA cites it.</li><li><code>adlc memory delete MOB-412</code> removes a wrong entry.</li></ul></div><div><h3>Prepare it</h3><ul><li>Pick bugs A and B that touch the same file, both already fixed by people.</li><li>Run bug A end to end before the demo and merge it.</li><li>Check <code>adlc memory list</code> shows MOB-412 with its lesson.</li><li>Rehearse bug B twice: the RCA must cite MOB-412.</li></ul></div></div>
+<div class="foot">Trinet ADLC harness · local demo mode · 4 Dec 2026 · page 3 of 4</div>
+</section>
+<section class="page">
+<h1>4 · Demo day run sheet</h1><p class="sub">What to build each week, what to say in 25 minutes, and what to do when something breaks.</p>
+<div class="runsheet">
+<div><h3 class="sec">Plan to demo day</h3><div class="weeks"><div class="wk"><h3>Week 1</h3><ul><li>Access: data OK for Bedrock, AWS profile, Sentry and ES keys</li><li>Pick bugs A, B, one assistant bug and backups</li><li>Core engine: main steps 0.x, 1.x, 2.x</li></ul></div><div class="wk"><h3>Week 2</h3><ul><li>Local mode: import, worktrees, comment drafts, local PR</li><li>Evidence + RCA on both repos (Sentry, ES)</li><li>Fix in Docker + guards on the demo bugs</li></ul></div><div class="wk"><h3>Week 3</h3><ul><li>Langfuse + memory; seed bug A</li><li>Two rehearsals on the client Mac</li><li>Backup recording, colleague kit, pitch notes</li></ul></div></div>
+<h3 class="sec">If something fails live</h3><ul class="fb">
+<li><b>Bedrock slow or down:</b> play the backup recording of the same bug.</li>
+<li><b>A live run exits early:</b> say which safe exit it took (that is the design working), then run the backup ticket.</li>
+<li><b>Docker trouble:</b> fall back to the local box (step 7.2) and say it has no network isolation.</li>
+<li><b>Langfuse not up:</b> show cost with <code>adlc status</code>; it reads the same events table.</li>
+<li><b>Out of time:</b> stop after Gate 1; the RCA alone is the strongest part.</li>
+</ul></div>
+<div><h3 class="sec">25-minute script</h3><table class="script"><tr><td class="t">2 min</td><td>The problem and ADLC in one sentence: agents do the work, people own the two gates.</td></tr><tr><td class="t">3 min</td><td>Show the exported Jira ticket, then <code>adlc import</code> and <code>adlc run MOB-468</code>.</td></tr><tr><td class="t">5 min</td><td>Triage, the Sentry stack, the evidence pack; the RCA cites past fix MOB-412. Open Langfuse: cost per stage.</td></tr><tr><td class="t">2 min</td><td>Gate 1: read the RCA out loud, then <code>adlc approve MOB-468</code>.</td></tr><tr><td class="t">6 min</td><td>Fix in Docker: failing test first, the attempt, guards. Talk while it runs.</td></tr><tr><td class="t">3 min</td><td>Local PR: <code>git diff</code>, <code>prs/MOB-468.md</code> with total cost; <code>adlc merge</code> writes the memory row.</td></tr><tr><td class="t">3 min</td><td>Assistant (Python) bug: show a prepared run with <code>adlc status</code>, or run RCA live if time allows.</td></tr><tr><td class="t">1 min</td><td>Ask: a Jira DC service-account token and one GitHub repo token; colleague pilot numbers in 2 to 3 weeks.</td></tr></table>
+<h3 class="sec">After the demo</h3><ul class="fb">
+<li>Colleagues run it on their own Macs with their own AWS profile and keys.</li>
+<li><code>adlc stats --csv</code> each Friday: RCAs, Gate 1 approvals, fixes kept, cost, minutes saved.</li>
+<li>Pitch again in 2 to 3 weeks with those numbers.</li>
+</ul></div></div>
+<div class="foot">Trinet ADLC harness · local demo mode · 4 Dec 2026 · page 4 of 4</div>
+</section>
+</body></html>

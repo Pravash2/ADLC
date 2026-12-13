@@ -1,0 +1,24 @@
+# v2's local database. Run from v2/:
+#   docker compose --env-file .env -f infra/docker-compose.yml up -d --wait
+name: adlc-v2  # keeps containers and volumes apart from v1
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set it in v2/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in v2/.env}
+      POSTGRES_DB: ${POSTGRES_DB:?set it in v2/.env}
+    ports:
+      - "127.0.0.1:5434:5432"  # this Mac only, not the network
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # -h 127.0.0.1: during first-time setup Postgres listens only on a socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

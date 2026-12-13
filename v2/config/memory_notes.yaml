@@ -1,0 +1,8 @@
+# Notes about each service, written by a person. `adlc memory seed` loads them.
+# Edit freely; loading again replaces a note with the same name.
+mobile-app:
+  testing: "Tests use Jest. A layout-only change cannot be proven by a test: hand it back."
+  releases: "Releases are git tags like v1.4.2. The crash release must match a tag."
+trinet-assistant:
+  testing: "Tests use pytest. Never call a live model from a test."
+  prompts: "Files under prompts/ are never changed by the agent."

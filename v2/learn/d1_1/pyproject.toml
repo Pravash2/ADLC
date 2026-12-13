@@ -1,0 +1,18 @@
+[project]
+name = "hello-adlc"
+version = "0.0.1"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+# Like package.json "bin": `uv run hello` calls hello.cli:main().
+[project.scripts]
+hello = "hello.cli:main"
+
+# How to build this folder into an installable package (uv's own backend).
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14"]
+build-backend = "uv_build"
+
+# uv_build expects src/<project name with _>, i.e. src/hello_adlc/. Ours is src/hello/.
+[tool.uv.build-backend]
+module-name = "hello"

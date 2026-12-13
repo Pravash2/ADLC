@@ -1,0 +1,813 @@
+{
+  "approval_response": {
+    "artifact_id": "edee1aa6-029c-5dea-b814-b2e13f20b930",
+    "comment": "Looks right",
+    "decided_at": "2026-11-24T09:10:00.000Z",
+    "decided_by": {
+      "email": "approver@localhost.example",
+      "id": "601c8d0b-d798-59d8-aaaf-949e9e2117ad",
+      "name": "Demo approver",
+      "role": "approver"
+    },
+    "decision": "approved",
+    "gate": "spec",
+    "id": "a84eea00-9c70-5ff3-8074-b9c09b623adf",
+    "run_id": "9e6fcaa2-3325-5a60-89d6-ec4bff23d862",
+    "work_item_id": "7ac3acf2-005e-5584-8371-5270131ffbd8"
+  },
+  "details": {
+    "SCRUM-94": {
+      "approvals": [],
+      "artifacts": [
+        {
+          "content_md": "**ADLC agent: root cause analysis** (confidence: medium)\n\n**Summary**\nauthHeaders() swallows a failed token fetch, so the request is sent unauthenticated.\n\n**Evidence**\n- src/api/client.ts:26-31 returns {} when the token cannot be read\n\n**Ruled out**\n- Network failure: that would raise TypeError, not a 401\n\n**Fix plan**\n1. Map 401 to a session-expired message\n2. Sign the user out and ask them to sign in\n\n**Files to change**\n- `src/api/client.ts`\n\n_Waiting for human approval before any code is written._",
+          "created_at": "2026-11-24T09:00:10.000Z",
+          "data": {
+            "confidence": "medium",
+            "evidence": [
+              "src/api/client.ts:26-31 returns {} when the token cannot be read"
+            ],
+            "files_to_change": [
+              "src/api/client.ts"
+            ],
+            "fix_plan": "1. Map 401 to a session-expired message\n2. Sign the user out and ask them to sign in",
+            "ruled_out": [
+              "Network failure: that would raise TypeError, not a 401"
+            ],
+            "summary": "authHeaders() swallows a failed token fetch, so the request is sent unauthenticated."
+          },
+          "id": "edee1aa6-029c-5dea-b814-b2e13f20b930",
+          "kind": "spec",
+          "run_id": "9e6fcaa2-3325-5a60-89d6-ec4bff23d862",
+          "url": null,
+          "version": 1,
+          "work_item_id": "7ac3acf2-005e-5584-8371-5270131ffbd8"
+        }
+      ],
+      "events": [
+        {
+          "action": "step.approval",
+          "actor_id": "approver",
+          "actor_type": "user",
+          "created_at": "2026-11-24T09:00:12.000Z",
+          "id": "562d94c4-db15-5b86-a1af-5d3b054c8f93",
+          "payload": {
+            "level": "info",
+            "message": "approval started"
+          },
+          "run_id": "9e6fcaa2-3325-5a60-89d6-ec4bff23d862",
+          "source": "adlc-demo",
+          "work_item_id": "7ac3acf2-005e-5584-8371-5270131ffbd8"
+        },
+        {
+          "action": "step.root_cause",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:00:09.000Z",
+          "id": "bac8654b-bb30-5b0d-9f59-72582f745384",
+          "payload": {
+            "level": "info",
+            "message": "root_cause started"
+          },
+          "run_id": "9e6fcaa2-3325-5a60-89d6-ec4bff23d862",
+          "source": "adlc-demo",
+          "work_item_id": "7ac3acf2-005e-5584-8371-5270131ffbd8"
+        },
+        {
+          "action": "step.evidence",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:00:06.000Z",
+          "id": "5422c1e0-a926-5e58-bca3-02eeadb327e0",
+          "payload": {
+            "level": "info",
+            "message": "evidence started"
+          },
+          "run_id": "9e6fcaa2-3325-5a60-89d6-ec4bff23d862",
+          "source": "adlc-demo",
+          "work_item_id": "7ac3acf2-005e-5584-8371-5270131ffbd8"
+        },
+        {
+          "action": "step.picked_up",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:00:03.000Z",
+          "id": "3b70e492-ae9a-58f7-9b27-f4fd539e8f36",
+          "payload": {
+            "level": "info",
+            "message": "picked_up started"
+          },
+          "run_id": "9e6fcaa2-3325-5a60-89d6-ec4bff23d862",
+          "source": "adlc-demo",
+          "work_item_id": "7ac3acf2-005e-5584-8371-5270131ffbd8"
+        }
+      ],
+      "item": {
+        "branch_name": null,
+        "cost_limit_usd": "2.00",
+        "created_at": "2026-11-24T09:00:01.000Z",
+        "description": "Users who skip the state field get an error.\n\nError ID: DEMO-1",
+        "epic": "",
+        "external_key": "SCRUM-94",
+        "external_url": "https://acme.atlassian.net/browse/SCRUM-94",
+        "id": "7ac3acf2-005e-5584-8371-5270131ffbd8",
+        "pr_url": null,
+        "repo": "acme/mobile-app",
+        "source": "jira",
+        "sprint": "",
+        "stage": "plan",
+        "status": "waiting_approval",
+        "story_points": null,
+        "title": "Bug SCRUM-94",
+        "total_cost_usd": "0.00049285",
+        "updated_at": "2026-11-24T09:00:01.000Z",
+        "patch_file": null,
+        "ships_as": null,
+        "trace_url": null,
+        "service": null
+      },
+      "runs": [
+        {
+          "agent_id": "2070cc2b-c497-53ae-9e71-78b0a518eb14",
+          "attempt": 1,
+          "cost_usd": "0.00049285",
+          "ended_at": null,
+          "error": null,
+          "id": "9e6fcaa2-3325-5a60-89d6-ec4bff23d862",
+          "input_tokens": 3929,
+          "langfuse_trace_id": null,
+          "model": "gpt-5-nano",
+          "output_tokens": 741,
+          "stage": "plan",
+          "started_at": "2026-11-24T09:00:01.000Z",
+          "status": "running",
+          "steps_used": 3,
+          "work_item_id": "7ac3acf2-005e-5584-8371-5270131ffbd8",
+          "agent_seconds": null
+        }
+      ]
+    },
+    "SCRUM-95": {
+      "approvals": [
+        {
+          "artifact_id": "ef70e142-2f27-5240-956f-9228bee6bb02",
+          "comment": null,
+          "decided_at": "2026-11-24T09:00:26.000Z",
+          "decided_by": {
+            "email": "approver@localhost.example",
+            "id": "601c8d0b-d798-59d8-aaaf-949e9e2117ad",
+            "name": "Demo approver",
+            "role": "approver"
+          },
+          "decision": "approved",
+          "gate": "spec",
+          "id": "534737de-d0f6-516a-bfb6-d7b7a018a99c",
+          "run_id": "cd4026b6-9add-5bb3-9e74-3f7dc576be4b",
+          "work_item_id": "a776f33f-9d61-5686-870e-bd789d0ca424"
+        }
+      ],
+      "artifacts": [
+        {
+          "content_md": "**ADLC agent: root cause analysis** (confidence: medium)\n\n**Summary**\nauthHeaders() swallows a failed token fetch, so the request is sent unauthenticated.\n\n**Evidence**\n- src/api/client.ts:26-31 returns {} when the token cannot be read\n\n**Ruled out**\n- Network failure: that would raise TypeError, not a 401\n\n**Fix plan**\n1. Map 401 to a session-expired message\n2. Sign the user out and ask them to sign in\n\n**Files to change**\n- `src/api/client.ts`\n\n_Waiting for human approval before any code is written._",
+          "created_at": "2026-11-24T09:00:23.000Z",
+          "data": {
+            "confidence": "medium",
+            "evidence": [
+              "src/api/client.ts:26-31 returns {} when the token cannot be read"
+            ],
+            "files_to_change": [
+              "src/api/client.ts"
+            ],
+            "fix_plan": "1. Map 401 to a session-expired message\n2. Sign the user out and ask them to sign in",
+            "ruled_out": [
+              "Network failure: that would raise TypeError, not a 401"
+            ],
+            "summary": "authHeaders() swallows a failed token fetch, so the request is sent unauthenticated."
+          },
+          "id": "ef70e142-2f27-5240-956f-9228bee6bb02",
+          "kind": "spec",
+          "run_id": "cd4026b6-9add-5bb3-9e74-3f7dc576be4b",
+          "url": null,
+          "version": 1,
+          "work_item_id": "a776f33f-9d61-5686-870e-bd789d0ca424"
+        },
+        {
+          "content_md": "Draft pull request: https://github.com/acme/mobile-app/pull/7",
+          "created_at": "2026-11-24T09:00:35.000Z",
+          "data": null,
+          "id": "83e24cee-84cb-59dc-b823-f9530a222982",
+          "kind": "pr",
+          "run_id": "cd4026b6-9add-5bb3-9e74-3f7dc576be4b",
+          "url": "https://github.com/acme/mobile-app/pull/7",
+          "version": 1,
+          "work_item_id": "a776f33f-9d61-5686-870e-bd789d0ca424"
+        }
+      ],
+      "events": [
+        {
+          "action": "step.pr_opened",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:00:34.000Z",
+          "id": "3c6ea7eb-cb7d-5a41-9fff-bad04d73395f",
+          "payload": {
+            "level": "info",
+            "message": "pr_opened started"
+          },
+          "run_id": "cd4026b6-9add-5bb3-9e74-3f7dc576be4b",
+          "source": "adlc-demo",
+          "work_item_id": "a776f33f-9d61-5686-870e-bd789d0ca424"
+        },
+        {
+          "action": "step.tests",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:00:31.000Z",
+          "id": "6f527784-4879-5977-933b-7a5d53127f47",
+          "payload": {
+            "level": "info",
+            "message": "tests started"
+          },
+          "run_id": "cd4026b6-9add-5bb3-9e74-3f7dc576be4b",
+          "source": "adlc-demo",
+          "work_item_id": "a776f33f-9d61-5686-870e-bd789d0ca424"
+        },
+        {
+          "action": "step.fixing",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:00:28.000Z",
+          "id": "8744b920-e24c-562c-bba4-b07dd9221cbb",
+          "payload": {
+            "level": "info",
+            "message": "fixing started"
+          },
+          "run_id": "cd4026b6-9add-5bb3-9e74-3f7dc576be4b",
+          "source": "adlc-demo",
+          "work_item_id": "a776f33f-9d61-5686-870e-bd789d0ca424"
+        },
+        {
+          "action": "step.approval",
+          "actor_id": "approver",
+          "actor_type": "user",
+          "created_at": "2026-11-24T09:00:25.000Z",
+          "id": "ded9e073-16bc-5d8e-b02c-d67d86f85a33",
+          "payload": {
+            "level": "info",
+            "message": "approval started"
+          },
+          "run_id": "cd4026b6-9add-5bb3-9e74-3f7dc576be4b",
+          "source": "adlc-demo",
+          "work_item_id": "a776f33f-9d61-5686-870e-bd789d0ca424"
+        },
+        {
+          "action": "step.root_cause",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:00:22.000Z",
+          "id": "c7b36e94-924e-5eac-a1af-176eb6e51b05",
+          "payload": {
+            "level": "info",
+            "message": "root_cause started"
+          },
+          "run_id": "cd4026b6-9add-5bb3-9e74-3f7dc576be4b",
+          "source": "adlc-demo",
+          "work_item_id": "a776f33f-9d61-5686-870e-bd789d0ca424"
+        },
+        {
+          "action": "step.evidence",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:00:19.000Z",
+          "id": "40f25cc7-f25e-536e-bf27-79c8536e5412",
+          "payload": {
+            "level": "info",
+            "message": "evidence started"
+          },
+          "run_id": "cd4026b6-9add-5bb3-9e74-3f7dc576be4b",
+          "source": "adlc-demo",
+          "work_item_id": "a776f33f-9d61-5686-870e-bd789d0ca424"
+        },
+        {
+          "action": "step.picked_up",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:00:16.000Z",
+          "id": "521c17af-e946-5751-a54c-4277e45dd272",
+          "payload": {
+            "level": "info",
+            "message": "picked_up started"
+          },
+          "run_id": "cd4026b6-9add-5bb3-9e74-3f7dc576be4b",
+          "source": "adlc-demo",
+          "work_item_id": "a776f33f-9d61-5686-870e-bd789d0ca424"
+        }
+      ],
+      "item": {
+        "branch_name": "adlc/SCRUM-95-bug-scrum-95",
+        "cost_limit_usd": "2.00",
+        "created_at": "2026-11-24T09:00:13.000Z",
+        "description": "Users who skip the state field get an error.\n\nError ID: DEMO-1",
+        "epic": "",
+        "external_key": "SCRUM-95",
+        "external_url": "https://acme.atlassian.net/browse/SCRUM-95",
+        "id": "a776f33f-9d61-5686-870e-bd789d0ca424",
+        "pr_url": "https://github.com/acme/mobile-app/pull/7",
+        "repo": "acme/mobile-app",
+        "source": "jira",
+        "sprint": "",
+        "stage": "release",
+        "status": "done",
+        "story_points": null,
+        "title": "Bug SCRUM-95",
+        "total_cost_usd": "0.00049285",
+        "updated_at": "2026-11-24T09:00:14.000Z",
+        "patch_file": null,
+        "ships_as": null,
+        "trace_url": null,
+        "service": null
+      },
+      "runs": [
+        {
+          "agent_id": "2070cc2b-c497-53ae-9e71-78b0a518eb14",
+          "attempt": 1,
+          "cost_usd": "0.00049285",
+          "ended_at": "2026-11-24T09:00:14.000Z",
+          "error": null,
+          "id": "cd4026b6-9add-5bb3-9e74-3f7dc576be4b",
+          "input_tokens": 3929,
+          "langfuse_trace_id": null,
+          "model": "gpt-5-nano",
+          "output_tokens": 741,
+          "stage": "release",
+          "started_at": "2026-11-24T09:00:13.000Z",
+          "status": "succeeded",
+          "steps_used": 7,
+          "work_item_id": "a776f33f-9d61-5686-870e-bd789d0ca424",
+          "agent_seconds": null
+        }
+      ]
+    },
+    "SCRUM-96": {
+      "approvals": [
+        {
+          "artifact_id": "18c6a3f1-6156-5f11-9cee-feffe4e6222b",
+          "comment": "wrong file",
+          "decided_at": "2026-11-24T09:00:49.000Z",
+          "decided_by": {
+            "email": "approver@localhost.example",
+            "id": "601c8d0b-d798-59d8-aaaf-949e9e2117ad",
+            "name": "Demo approver",
+            "role": "approver"
+          },
+          "decision": "rejected",
+          "gate": "spec",
+          "id": "d7ea3e64-e293-5126-b446-8a2b7c571bba",
+          "run_id": "e45534e0-18d3-5f8b-8b63-b04c2678eaf5",
+          "work_item_id": "06ad0813-286e-5456-81ae-8791b5969b8c"
+        }
+      ],
+      "artifacts": [
+        {
+          "content_md": "**ADLC agent: root cause analysis** (confidence: medium)\n\n**Summary**\nauthHeaders() swallows a failed token fetch, so the request is sent unauthenticated.\n\n**Evidence**\n- src/api/client.ts:26-31 returns {} when the token cannot be read\n\n**Ruled out**\n- Network failure: that would raise TypeError, not a 401\n\n**Fix plan**\n1. Map 401 to a session-expired message\n2. Sign the user out and ask them to sign in\n\n**Files to change**\n- `src/api/client.ts`\n\n_Waiting for human approval before any code is written._",
+          "created_at": "2026-11-24T09:00:46.000Z",
+          "data": {
+            "confidence": "medium",
+            "evidence": [
+              "src/api/client.ts:26-31 returns {} when the token cannot be read"
+            ],
+            "files_to_change": [
+              "src/api/client.ts"
+            ],
+            "fix_plan": "1. Map 401 to a session-expired message\n2. Sign the user out and ask them to sign in",
+            "ruled_out": [
+              "Network failure: that would raise TypeError, not a 401"
+            ],
+            "summary": "authHeaders() swallows a failed token fetch, so the request is sent unauthenticated."
+          },
+          "id": "18c6a3f1-6156-5f11-9cee-feffe4e6222b",
+          "kind": "spec",
+          "run_id": "e45534e0-18d3-5f8b-8b63-b04c2678eaf5",
+          "url": null,
+          "version": 1,
+          "work_item_id": "06ad0813-286e-5456-81ae-8791b5969b8c"
+        }
+      ],
+      "events": [
+        {
+          "action": "step.approval",
+          "actor_id": "approver",
+          "actor_type": "user",
+          "created_at": "2026-11-24T09:00:48.000Z",
+          "id": "628d081e-5380-5124-884f-c3585ded81fd",
+          "payload": {
+            "level": "info",
+            "message": "approval started"
+          },
+          "run_id": "e45534e0-18d3-5f8b-8b63-b04c2678eaf5",
+          "source": "adlc-demo",
+          "work_item_id": "06ad0813-286e-5456-81ae-8791b5969b8c"
+        },
+        {
+          "action": "step.root_cause",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:00:45.000Z",
+          "id": "e7283d29-adb1-5741-b6d4-786eb827ad92",
+          "payload": {
+            "level": "info",
+            "message": "root_cause started"
+          },
+          "run_id": "e45534e0-18d3-5f8b-8b63-b04c2678eaf5",
+          "source": "adlc-demo",
+          "work_item_id": "06ad0813-286e-5456-81ae-8791b5969b8c"
+        },
+        {
+          "action": "step.evidence",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:00:42.000Z",
+          "id": "1c575fd2-a829-51d5-b1ce-557ac0225d99",
+          "payload": {
+            "level": "info",
+            "message": "evidence started"
+          },
+          "run_id": "e45534e0-18d3-5f8b-8b63-b04c2678eaf5",
+          "source": "adlc-demo",
+          "work_item_id": "06ad0813-286e-5456-81ae-8791b5969b8c"
+        },
+        {
+          "action": "step.picked_up",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:00:39.000Z",
+          "id": "26acb077-7b08-58ea-b9e7-07c339aff16d",
+          "payload": {
+            "level": "info",
+            "message": "picked_up started"
+          },
+          "run_id": "e45534e0-18d3-5f8b-8b63-b04c2678eaf5",
+          "source": "adlc-demo",
+          "work_item_id": "06ad0813-286e-5456-81ae-8791b5969b8c"
+        }
+      ],
+      "item": {
+        "branch_name": null,
+        "cost_limit_usd": "2.00",
+        "created_at": "2026-11-24T09:00:36.000Z",
+        "description": "Users who skip the state field get an error.\n\nError ID: DEMO-1",
+        "epic": "",
+        "external_key": "SCRUM-96",
+        "external_url": "https://acme.atlassian.net/browse/SCRUM-96",
+        "id": "06ad0813-286e-5456-81ae-8791b5969b8c",
+        "pr_url": null,
+        "repo": "acme/mobile-app",
+        "source": "jira",
+        "sprint": "",
+        "stage": "plan",
+        "status": "blocked",
+        "story_points": null,
+        "title": "Bug SCRUM-96",
+        "total_cost_usd": "0.00049285",
+        "updated_at": "2026-11-24T09:00:37.000Z",
+        "patch_file": null,
+        "ships_as": null,
+        "trace_url": null,
+        "service": null
+      },
+      "runs": [
+        {
+          "agent_id": "2070cc2b-c497-53ae-9e71-78b0a518eb14",
+          "attempt": 1,
+          "cost_usd": "0.00049285",
+          "ended_at": "2026-11-24T09:00:37.000Z",
+          "error": null,
+          "id": "e45534e0-18d3-5f8b-8b63-b04c2678eaf5",
+          "input_tokens": 3929,
+          "langfuse_trace_id": null,
+          "model": "gpt-5-nano",
+          "output_tokens": 741,
+          "stage": "plan",
+          "started_at": "2026-11-24T09:00:36.000Z",
+          "status": "cancelled",
+          "steps_used": 4,
+          "work_item_id": "06ad0813-286e-5456-81ae-8791b5969b8c",
+          "agent_seconds": null
+        }
+      ]
+    },
+    "SCRUM-97": {
+      "approvals": [
+        {
+          "artifact_id": "679a3417-1964-5328-8283-21266793bb2e",
+          "comment": null,
+          "decided_at": "2026-11-24T09:01:02.000Z",
+          "decided_by": {
+            "email": "approver@localhost.example",
+            "id": "601c8d0b-d798-59d8-aaaf-949e9e2117ad",
+            "name": "Demo approver",
+            "role": "approver"
+          },
+          "decision": "approved",
+          "gate": "spec",
+          "id": "00d5b65c-6d66-5030-b292-61fee0db7f8c",
+          "run_id": "1f94f9fd-a50f-56d8-ab7a-25ee9fc4b473",
+          "work_item_id": "b1d4e808-a728-5219-ab90-f8b95eb4da38"
+        }
+      ],
+      "artifacts": [
+        {
+          "content_md": "**ADLC agent: root cause analysis** (confidence: medium)\n\n**Summary**\nauthHeaders() swallows a failed token fetch, so the request is sent unauthenticated.\n\n**Evidence**\n- src/api/client.ts:26-31 returns {} when the token cannot be read\n\n**Ruled out**\n- Network failure: that would raise TypeError, not a 401\n\n**Fix plan**\n1. Map 401 to a session-expired message\n2. Sign the user out and ask them to sign in\n\n**Files to change**\n- `src/api/client.ts`\n\n_Waiting for human approval before any code is written._",
+          "created_at": "2026-11-24T09:00:59.000Z",
+          "data": {
+            "confidence": "medium",
+            "evidence": [
+              "src/api/client.ts:26-31 returns {} when the token cannot be read"
+            ],
+            "files_to_change": [
+              "src/api/client.ts"
+            ],
+            "fix_plan": "1. Map 401 to a session-expired message\n2. Sign the user out and ask them to sign in",
+            "ruled_out": [
+              "Network failure: that would raise TypeError, not a 401"
+            ],
+            "summary": "authHeaders() swallows a failed token fetch, so the request is sent unauthenticated."
+          },
+          "id": "679a3417-1964-5328-8283-21266793bb2e",
+          "kind": "spec",
+          "run_id": "1f94f9fd-a50f-56d8-ab7a-25ee9fc4b473",
+          "url": null,
+          "version": 1,
+          "work_item_id": "b1d4e808-a728-5219-ab90-f8b95eb4da38"
+        },
+        {
+          "content_md": "Draft pull request: https://github.com/acme/mobile-app/pull/7",
+          "created_at": "2026-11-24T09:01:11.000Z",
+          "data": null,
+          "id": "5200d1eb-4279-59af-8254-2892b63dc603",
+          "kind": "pr",
+          "run_id": "1f94f9fd-a50f-56d8-ab7a-25ee9fc4b473",
+          "url": "https://github.com/acme/mobile-app/pull/7",
+          "version": 1,
+          "work_item_id": "b1d4e808-a728-5219-ab90-f8b95eb4da38"
+        }
+      ],
+      "events": [
+        {
+          "action": "step.merge_gate",
+          "actor_id": "approver",
+          "actor_type": "user",
+          "created_at": "2026-11-24T09:01:13.000Z",
+          "id": "d1b246c2-070e-58e7-8ce6-d2c5d8f8fc83",
+          "payload": {
+            "level": "info",
+            "message": "merge_gate started"
+          },
+          "run_id": "1f94f9fd-a50f-56d8-ab7a-25ee9fc4b473",
+          "source": "adlc-demo",
+          "work_item_id": "b1d4e808-a728-5219-ab90-f8b95eb4da38"
+        },
+        {
+          "action": "step.pr_opened",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:01:10.000Z",
+          "id": "79c10aae-3caf-5a14-86ed-32b00d1203d0",
+          "payload": {
+            "level": "info",
+            "message": "pr_opened started"
+          },
+          "run_id": "1f94f9fd-a50f-56d8-ab7a-25ee9fc4b473",
+          "source": "adlc-demo",
+          "work_item_id": "b1d4e808-a728-5219-ab90-f8b95eb4da38"
+        },
+        {
+          "action": "step.tests",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:01:07.000Z",
+          "id": "14c4efc9-92ec-5e8f-8002-0a250b7c9484",
+          "payload": {
+            "level": "info",
+            "message": "tests started"
+          },
+          "run_id": "1f94f9fd-a50f-56d8-ab7a-25ee9fc4b473",
+          "source": "adlc-demo",
+          "work_item_id": "b1d4e808-a728-5219-ab90-f8b95eb4da38"
+        },
+        {
+          "action": "step.fixing",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:01:04.000Z",
+          "id": "9c295a61-9faa-5766-bcf8-c67dcf82d4ff",
+          "payload": {
+            "level": "info",
+            "message": "fixing started"
+          },
+          "run_id": "1f94f9fd-a50f-56d8-ab7a-25ee9fc4b473",
+          "source": "adlc-demo",
+          "work_item_id": "b1d4e808-a728-5219-ab90-f8b95eb4da38"
+        },
+        {
+          "action": "step.approval",
+          "actor_id": "approver",
+          "actor_type": "user",
+          "created_at": "2026-11-24T09:01:01.000Z",
+          "id": "8752f2e2-9a95-5487-ba81-f7f935e194a4",
+          "payload": {
+            "level": "info",
+            "message": "approval started"
+          },
+          "run_id": "1f94f9fd-a50f-56d8-ab7a-25ee9fc4b473",
+          "source": "adlc-demo",
+          "work_item_id": "b1d4e808-a728-5219-ab90-f8b95eb4da38"
+        },
+        {
+          "action": "step.root_cause",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:00:58.000Z",
+          "id": "b139552e-e3e0-5a9e-b6ff-2356320ed782",
+          "payload": {
+            "level": "info",
+            "message": "root_cause started"
+          },
+          "run_id": "1f94f9fd-a50f-56d8-ab7a-25ee9fc4b473",
+          "source": "adlc-demo",
+          "work_item_id": "b1d4e808-a728-5219-ab90-f8b95eb4da38"
+        },
+        {
+          "action": "step.evidence",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:00:55.000Z",
+          "id": "ef9d8ec7-cca3-5e38-a9d1-9fc3c5c5325c",
+          "payload": {
+            "level": "info",
+            "message": "evidence started"
+          },
+          "run_id": "1f94f9fd-a50f-56d8-ab7a-25ee9fc4b473",
+          "source": "adlc-demo",
+          "work_item_id": "b1d4e808-a728-5219-ab90-f8b95eb4da38"
+        },
+        {
+          "action": "step.picked_up",
+          "actor_id": "ready-for-agent",
+          "actor_type": "agent",
+          "created_at": "2026-11-24T09:00:52.000Z",
+          "id": "3f1ae567-524e-56c8-a896-480ac4ff8ebd",
+          "payload": {
+            "level": "info",
+            "message": "picked_up started"
+          },
+          "run_id": "1f94f9fd-a50f-56d8-ab7a-25ee9fc4b473",
+          "source": "adlc-demo",
+          "work_item_id": "b1d4e808-a728-5219-ab90-f8b95eb4da38"
+        }
+      ],
+      "item": {
+        "branch_name": "adlc/SCRUM-97-bug-scrum-97",
+        "cost_limit_usd": "2.00",
+        "created_at": "2026-11-24T09:00:50.000Z",
+        "description": "Users who skip the state field get an error.\n\nError ID: DEMO-1",
+        "epic": "",
+        "external_key": "SCRUM-97",
+        "external_url": "https://acme.atlassian.net/browse/SCRUM-97",
+        "id": "b1d4e808-a728-5219-ab90-f8b95eb4da38",
+        "pr_url": "https://github.com/acme/mobile-app/pull/7",
+        "repo": "acme/mobile-app",
+        "source": "jira",
+        "sprint": "",
+        "stage": "test",
+        "status": "waiting_approval",
+        "story_points": null,
+        "title": "Bug SCRUM-97",
+        "total_cost_usd": "0.00049285",
+        "updated_at": "2026-11-24T09:00:50.000Z",
+        "patch_file": null,
+        "ships_as": null,
+        "trace_url": null,
+        "service": null
+      },
+      "runs": [
+        {
+          "agent_id": "2070cc2b-c497-53ae-9e71-78b0a518eb14",
+          "attempt": 1,
+          "cost_usd": "0.00049285",
+          "ended_at": null,
+          "error": null,
+          "id": "1f94f9fd-a50f-56d8-ab7a-25ee9fc4b473",
+          "input_tokens": 3929,
+          "langfuse_trace_id": null,
+          "model": "gpt-5-nano",
+          "output_tokens": 741,
+          "stage": "test",
+          "started_at": "2026-11-24T09:00:50.000Z",
+          "status": "running",
+          "steps_used": 7,
+          "work_item_id": "b1d4e808-a728-5219-ab90-f8b95eb4da38",
+          "agent_seconds": null
+        }
+      ]
+    }
+  },
+  "work_items": [
+    {
+      "branch_name": "adlc/SCRUM-97-bug-scrum-97",
+      "cost_limit_usd": "2.00",
+      "created_at": "2026-11-24T09:00:50.000Z",
+      "description": "Users who skip the state field get an error.\n\nError ID: DEMO-1",
+      "epic": "",
+      "external_key": "SCRUM-97",
+      "external_url": "https://acme.atlassian.net/browse/SCRUM-97",
+      "id": "b1d4e808-a728-5219-ab90-f8b95eb4da38",
+      "pr_url": "https://github.com/acme/mobile-app/pull/7",
+      "repo": "acme/mobile-app",
+      "source": "jira",
+      "sprint": "",
+      "stage": "test",
+      "status": "waiting_approval",
+      "story_points": null,
+      "title": "Bug SCRUM-97",
+      "total_cost_usd": "0.00049285",
+      "updated_at": "2026-11-24T09:00:50.000Z",
+      "patch_file": null,
+      "ships_as": null,
+      "trace_url": null,
+      "service": null
+    },
+    {
+      "branch_name": null,
+      "cost_limit_usd": "2.00",
+      "created_at": "2026-11-24T09:00:36.000Z",
+      "description": "Users who skip the state field get an error.\n\nError ID: DEMO-1",
+      "epic": "",
+      "external_key": "SCRUM-96",
+      "external_url": "https://acme.atlassian.net/browse/SCRUM-96",
+      "id": "06ad0813-286e-5456-81ae-8791b5969b8c",
+      "pr_url": null,
+      "repo": "acme/mobile-app",
+      "source": "jira",
+      "sprint": "",
+      "stage": "plan",
+      "status": "blocked",
+      "story_points": null,
+      "title": "Bug SCRUM-96",
+      "total_cost_usd": "0.00049285",
+      "updated_at": "2026-11-24T09:00:37.000Z",
+      "patch_file": null,
+      "ships_as": null,
+      "trace_url": null,
+      "service": null
+    },
+    {
+      "branch_name": "adlc/SCRUM-95-bug-scrum-95",
+      "cost_limit_usd": "2.00",
+      "created_at": "2026-11-24T09:00:13.000Z",
+      "description": "Users who skip the state field get an error.\n\nError ID: DEMO-1",
+      "epic": "",
+      "external_key": "SCRUM-95",
+      "external_url": "https://acme.atlassian.net/browse/SCRUM-95",
+      "id": "a776f33f-9d61-5686-870e-bd789d0ca424",
+      "pr_url": "https://github.com/acme/mobile-app/pull/7",
+      "repo": "acme/mobile-app",
+      "source": "jira",
+      "sprint": "",
+      "stage": "release",
+      "status": "done",
+      "story_points": null,
+      "title": "Bug SCRUM-95",
+      "total_cost_usd": "0.00049285",
+      "updated_at": "2026-11-24T09:00:14.000Z",
+      "patch_file": null,
+      "ships_as": null,
+      "trace_url": null,
+      "service": null
+    },
+    {
+      "branch_name": null,
+      "cost_limit_usd": "2.00",
+      "created_at": "2026-11-24T09:00:01.000Z",
+      "description": "Users who skip the state field get an error.\n\nError ID: DEMO-1",
+      "epic": "",
+      "external_key": "SCRUM-94",
+      "external_url": "https://acme.atlassian.net/browse/SCRUM-94",
+      "id": "7ac3acf2-005e-5584-8371-5270131ffbd8",
+      "pr_url": null,
+      "repo": "acme/mobile-app",
+      "source": "jira",
+      "sprint": "",
+      "stage": "plan",
+      "status": "waiting_approval",
+      "story_points": null,
+      "title": "Bug SCRUM-94",
+      "total_cost_usd": "0.00049285",
+      "updated_at": "2026-11-24T09:00:01.000Z",
+      "patch_file": null,
+      "ships_as": null,
+      "trace_url": null,
+      "service": null
+    }
+  ]
+}

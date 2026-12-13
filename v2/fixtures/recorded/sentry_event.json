@@ -1,0 +1,383 @@
+{
+  "eventID": "e1",
+  "title": "KeyError: 'q-42' in answer lookup",
+  "platform": "javascript",
+  "dateCreated": "2026-12-08T09:58:00Z",
+  "release": {
+    "version": "com.trinet.app@1.4.2+45",
+    "dateReleased": "2026-12-01T00:00:00Z"
+  },
+  "tags": [
+    {
+      "key": "os",
+      "value": "Android 14"
+    },
+    {
+      "key": "device",
+      "value": "Pixel 8"
+    },
+    {
+      "key": "user",
+      "value": "id:77"
+    }
+  ],
+  "user": {
+    "id": "77",
+    "email": "priya.sharma@example.com",
+    "ip_address": "203.0.113.7"
+  },
+  "contexts": {
+    "device": {
+      "model": "Pixel 8"
+    }
+  },
+  "entries": [
+    {
+      "type": "exception",
+      "data": {
+        "values": [
+          {
+            "type": "KeyError",
+            "value": "q-42",
+            "stacktrace": {
+              "frames": [
+                {
+                  "filename": "node_modules/react-native/Libraries/Core/ExceptionsManager.js",
+                  "absPath": "node_modules/react-native/Libraries/Core/ExceptionsManager.js",
+                  "lineNo": 149,
+                  "colNo": 3,
+                  "function": "reportException",
+                  "inApp": false
+                },
+                {
+                  "filename": "src/other.ts",
+                  "absPath": "src/other.ts",
+                  "lineNo": 1,
+                  "colNo": 3,
+                  "function": "handler",
+                  "inApp": true
+                },
+                {
+                  "filename": "src/answer.ts",
+                  "absPath": "src/answer.ts",
+                  "lineNo": 5,
+                  "colNo": 3,
+                  "function": "lookup",
+                  "inApp": true,
+                  "context": [
+                    [
+                      4,
+                      "  // before"
+                    ],
+                    [
+                      5,
+                      "return table[id].text"
+                    ],
+                    [
+                      6,
+                      "  // after"
+                    ]
+                  ]
+                },
+                {
+                  "filename": "src/broken.ts",
+                  "absPath": "src/broken.ts",
+                  "lineNo": 0,
+                  "colNo": 3,
+                  "function": "zero",
+                  "inApp": true
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "breadcrumbs",
+      "data": {
+        "values": [
+          {
+            "timestamp": "2026-12-08T09:30:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 0",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:31:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 1",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:32:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 2",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:33:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 3",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:34:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 4",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:35:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 5",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:36:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 6",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:37:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 7",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:38:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 8",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:39:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 9",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:40:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 10",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:41:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 11",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:42:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 12",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:43:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 13",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:44:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 14",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:45:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 15",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:46:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 16",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:47:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 17",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:48:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 18",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:49:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 19",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:50:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 20",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:51:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 21",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:52:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 22",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:53:00+00:00",
+            "type": "default",
+            "category": "navigation",
+            "level": "info",
+            "message": "screen 23",
+            "data": {
+              "url": "https://api.trinet.example/me?token=abc123"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:57:50+00:00",
+            "type": "http",
+            "category": "xhr",
+            "level": "info",
+            "message": null,
+            "data": {
+              "url": "https://x"
+            }
+          },
+          {
+            "timestamp": "2026-12-08T09:57:55+00:00",
+            "type": "default",
+            "category": "ui.tap",
+            "level": "info",
+            "message": "tapped Send by priya.sharma@example.com"
+          }
+        ]
+      }
+    },
+    {
+      "type": "request",
+      "data": {
+        "url": "https://api.trinet.example/answer?id=q-42",
+        "method": "POST",
+        "data": {
+          "password": "hunter2"
+        },
+        "cookies": [
+          [
+            "sid",
+            "secret"
+          ]
+        ],
+        "headers": [
+          [
+            "Authorization",
+            "Bearer zzz"
+          ]
+        ]
+      }
+    }
+  ]
+}

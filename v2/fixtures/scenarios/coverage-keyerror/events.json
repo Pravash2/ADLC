@@ -1,0 +1,64 @@
+{
+  "events": [
+    {
+      "error_id": "DEMO-1",
+      "title": "KeyError: 'q-42' in answer lookup",
+      "first_seen": "2026-12-08T09:58:00+00:00",
+      "release": "1.4.2",
+      "platform": "node",
+      "frames": [
+        {
+          "file": "node_modules/express/lib/router/layer.js",
+          "line": 95,
+          "function": "handle"
+        },
+        {
+          "file": "src/answer.ts",
+          "line": 5,
+          "function": "lookup",
+          "context": "return table[id].text"
+        },
+        {
+          "file": "src/other.ts",
+          "line": 1,
+          "function": "handler"
+        }
+      ],
+      "breadcrumbs": [
+        {
+          "ts": "2026-12-08T09:57:50+00:00",
+          "level": "info",
+          "message": "GET /answer?id=q-42 by priya.sharma@example.com"
+        }
+      ]
+    },
+    {
+      "error_id": "DEMO-2",
+      "title": "Crash in a release we cannot find",
+      "first_seen": "2026-12-08T09:58:00+00:00",
+      "release": "9.9.9",
+      "platform": "node",
+      "frames": [
+        {
+          "file": "src/answer.ts",
+          "line": 5,
+          "function": "lookup"
+        }
+      ]
+    },
+    {
+      "error_id": "DEMO-3",
+      "title": "Only library frames, no logs",
+      "first_seen": "2026-12-07T03:00:00+00:00",
+      "release": "1.4.2",
+      "platform": "node",
+      "frames": [
+        {
+          "file": "node_modules/express/lib/router/layer.js",
+          "line": 95,
+          "function": "handle"
+        }
+      ]
+    }
+  ]
+}
